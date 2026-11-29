@@ -8,8 +8,7 @@ All notable changes to tree-element are documented here. The format is based on
 
 ### Removed
 
-- The `refreshHitAreas` method. It was carried over from jqTree, which already
-  removed it from its public API.
+- The `refreshHitAreas` method. It's not part of the public API.
 
 ## 0.4.1 - 2026-11-14
 
