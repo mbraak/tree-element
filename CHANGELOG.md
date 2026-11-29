@@ -6,6 +6,10 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+### Removed
+
+- The `refreshHitAreas` method. It's not part of the public API.
+
 ## 0.4.1 - 2026-11-14
 
 ### Added

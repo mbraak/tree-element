@@ -165,12 +165,3 @@ if (tree.isDragging()) {
 ```js
 tree.moveNode(tree.getNodeById(2), tree.getNodeById(1), "inside");
 ```
-
-## After changing the layout
-
-Hit areas are computed when a drag starts. If you change the tree's size or position mid-drag, call
-`refreshHitAreas()`:
-
-```js
-tree.refreshHitAreas();
-```
