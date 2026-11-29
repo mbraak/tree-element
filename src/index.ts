@@ -722,16 +722,6 @@ export default class TreeElement {
   }
 
   /**
-   * Recomputes the drop targets. Call this if the layout changes during a
-   * drag.
-   *
-   * @group Other
-   */
-  public refreshHitAreas() {
-    this.dndHandler.refresh();
-  }
-
-  /**
    * Removes a node from the selection.
    *
    * @group Selection
@@ -1268,6 +1258,10 @@ export default class TreeElement {
   // Rendering replaces the elements of the nodes, so a focused element can be
   // gone. Then move the focus to the new element of the same node. After
   // loadData the nodes are new objects, so look the node up by its id.
+  private refreshHitAreas(): void {
+    this.dndHandler.refresh();
+  }
+
   private restoreFocus(focusedNode: Node): void {
     if (this.htmlElement.contains(document.activeElement)) {
       return;
