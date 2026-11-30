@@ -393,17 +393,6 @@ describe("TreeElement", () => {
     });
   });
 
-  describe("refreshHitAreas", () => {
-    it("recomputes the drop targets", () => {
-      const tree = createTreeElement({ dragAndDrop: true });
-      const refresh = vi.spyOn(DragAndDropHandler.prototype, "refresh");
-
-      tree.refreshHitAreas();
-
-      expect(refresh).toHaveBeenCalledExactlyOnceWith();
-    });
-  });
-
   describe("dragAndDrop false", () => {
     it("doesn't prevent the default of a mousedown, so text can be selected", () => {
       createTreeElement();

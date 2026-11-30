@@ -175,7 +175,7 @@ Nodes are `Node` instances. Get one with `getNodeById`, `getNodeByName`,
 
 **State**: `getState()`, `setState(state)`, `getStateFromStorage()`
 
-**Other**: `scrollToNode(node)`, `isDragging()`, `refreshHitAreas()`, `setOption(name, value)`, `getTree()`, `getVersion()`, `deinit()`
+**Other**: `scrollToNode(node)`, `isDragging()`, `setOption(name, value)`, `getTree()`, `getVersion()`, `deinit()`
 
 ## TypeScript
 
