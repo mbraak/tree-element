@@ -3321,7 +3321,7 @@ var TreeElement = (function () {
       let openNode = this.openNode.bind(this);
       let openParents = this._openParents.bind(this);
       let refreshElements = this._refreshElements.bind(this);
-      let refreshHitAreas = this.refreshHitAreas.bind(this);
+      let refreshHitAreas = this._refreshHitAreas.bind(this);
       let setNodeElement = this._setNodeElement.bind(this);
       let treeElement = this._htmlElement;
       let triggerEvent = this._triggerEvent.bind(this);
@@ -3858,16 +3858,6 @@ var TreeElement = (function () {
     }
 
     /**
-     * Recomputes the drop targets. Call this if the layout changes during a
-     * drag.
-     *
-     * @group Other
-     */
-    refreshHitAreas() {
-      this._dndHandler._refresh();
-    }
-
-    /**
      * Removes a node from the selection.
      *
      * @group Selection
@@ -4317,6 +4307,9 @@ var TreeElement = (function () {
     // Rendering replaces the elements of the nodes, so a focused element can be
     // gone. Then move the focus to the new element of the same node. After
     // loadData the nodes are new objects, so look the node up by its id.
+    _refreshHitAreas() {
+      this._dndHandler._refresh();
+    }
     _restoreFocus(focusedNode) {
       if (this._htmlElement.contains(document.activeElement)) {
         return;
