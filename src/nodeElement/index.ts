@@ -87,7 +87,7 @@ class NodeElement {
 
     // Check for null or undefined
     if (tabIndex != null && !this.multiSelect) {
-      this.element.setAttribute("tabindex", tabIndex.toString());
+      this.element.setAttribute("tabindex", String(tabIndex));
     }
 
     if (mustSetFocus) {
