@@ -171,6 +171,10 @@ overrides:
   eslint-plugin-import-x>minimatch: ^10.2.6
   minimatch@<11.0.1: ^11.0.1
   eslint-plugin-tsdoc>@typescript-eslint/utils: ^8.72.2
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  qs@>=2.2.5 <6.16.0: ^6.16.0
+  qs@>=6.7.0 <=6.16.0: ^6.16.1
 
 importers:
 
@@ -3907,8 +3911,8 @@ packages:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
     engines: {node: '>=20'}
 
-  qs@6.15.1:
-    resolution: {integrity: sha512-6YHEFRL9mfgcAvql/XhwTvf5jKcOiiupt2FiJxHkiX1z4j7WL8J/jRHYLluORvc1XxB5rV20KoeK00gVJamspg==}
+  qs@6.17.2:
+    resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
   quote-js-string@0.1.0:
@@ -8196,8 +8200,9 @@ snapshots:
     dependencies:
       hookified: 2.2.0
 
-  qs@6.15.1:
+  qs@6.17.2:
     dependencies:
+      es-define-property: 1.0.1
       side-channel: 1.1.1
 
   quote-js-string@0.1.0: {}
@@ -8546,7 +8551,7 @@ snapshots:
     dependencies:
       des.js: 1.1.0
       js-md4: 0.3.2
-      qs: 6.15.1
+      qs: 6.17.2
       tunnel: 0.0.6
       underscore: 1.13.8
 
