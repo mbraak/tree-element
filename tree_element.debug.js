@@ -110,7 +110,7 @@ var TreeElement = (function () {
         }
       };
       let signal = this._abortController.signal;
-      url._setSearchParam("_", Date.now().toString());
+      url._setSearchParam("_", String(Date.now()));
 
       // Accept, not Content-Type: the request has no body. A cross-origin request
       // with only an Accept header also needs no CORS preflight.
@@ -2389,7 +2389,7 @@ var TreeElement = (function () {
 
       // Check for null or undefined
       if (tabIndex != null && !this._multiSelect) {
-        this._element.setAttribute("tabindex", tabIndex.toString());
+        this._element.setAttribute("tabindex", String(tabIndex));
       }
       if (mustSetFocus) {
         this._element.focus();
@@ -3808,8 +3808,7 @@ var TreeElement = (function () {
      * @param slide - Override the `slide` option for this call.
      * @group Opening and closing
      */
-    async openNode(node, slide) {
-      let mustSlide = slide ?? this._options.slide;
+    async openNode(node, slide = this._options.slide) {
       let doOpenNode = async (openedNode, slideOption) => {
         if (!openedNode.children.length) {
           return;
@@ -3819,7 +3818,7 @@ var TreeElement = (function () {
       };
       if (node.isFolder() || node.isEmptyFolder) {
         if (node.load_on_demand) {
-          await this._loadFolderOnDemand(node, mustSlide);
+          await this._loadFolderOnDemand(node, slide);
         } else {
           let parent = node.parent;
           while (parent) {
@@ -3829,7 +3828,7 @@ var TreeElement = (function () {
             }
             parent = parent.parent;
           }
-          await doOpenNode(node, mustSlide);
+          await doOpenNode(node, slide);
           this._saveState();
         }
       }

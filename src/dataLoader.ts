@@ -78,7 +78,7 @@ export default class DataLoader {
     };
 
     const signal = this.abortController.signal;
-    url.setSearchParam("_", Date.now().toString());
+    url.setSearchParam("_", String(Date.now()));
 
     // Accept, not Content-Type: the request has no body. A cross-origin request
     // with only an Accept header also needs no CORS preflight.

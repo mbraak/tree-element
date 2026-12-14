@@ -660,9 +660,10 @@ export default class TreeElement {
    * @param slide - Override the `slide` option for this call.
    * @group Opening and closing
    */
-  public async openNode(node: Node, slide?: boolean): Promise<void> {
-    const mustSlide = slide ?? this.options.slide;
-
+  public async openNode(
+    node: Node,
+    slide: boolean = this.options.slide,
+  ): Promise<void> {
     const doOpenNode = async (
       openedNode: Node,
       slideOption: boolean,
@@ -678,7 +679,7 @@ export default class TreeElement {
 
     if (node.isFolder() || node.isEmptyFolder) {
       if (node.load_on_demand) {
-        await this.loadFolderOnDemand(node, mustSlide);
+        await this.loadFolderOnDemand(node, slide);
       } else {
         let parent = node.parent;
 
@@ -690,7 +691,7 @@ export default class TreeElement {
           parent = parent.parent;
         }
 
-        await doOpenNode(node, mustSlide);
+        await doOpenNode(node, slide);
 
         this.saveState();
       }
