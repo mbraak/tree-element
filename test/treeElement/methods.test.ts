@@ -1686,6 +1686,19 @@ describe("methods", () => {
       expect(tree.getNodeById(123)).toBeNull();
     });
 
+    it("updates the id to 0", () => {
+      const tree = createTreeElement({
+        autoOpen: true,
+        data: exampleData,
+      });
+
+      const node = tree.getNodeByNameMustExist("node1");
+      tree.updateNode(node, { id: 0 });
+
+      expect(tree.getNodeById(0)).toBe(node);
+      expect(tree.getNodeById(123)).toBeNull();
+    });
+
     it("updates the node with an object containing a property", () => {
       const tree = createTreeElement({
         autoOpen: true,
