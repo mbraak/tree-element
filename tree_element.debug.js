@@ -2591,7 +2591,7 @@ var TreeElement = (function () {
       let getOpenNodeIds = () => {
         let openNodes = [];
         this._getTree()?.iterate(node => {
-          if (node.is_open && node.id && node.hasChildren()) {
+          if (node.is_open && node.id != null && node.hasChildren()) {
             openNodes.push(node.id);
           }
           return true;
@@ -4013,7 +4013,7 @@ var TreeElement = (function () {
      * @group Changing the tree
      */
     updateNode(node, data) {
-      let idIsChanged = typeof data === "object" && data.id && data.id !== node.id;
+      let idIsChanged = typeof data === "object" && data.id != null && data.id !== node.id;
       if (idIsChanged) {
         this._tree.removeNodeFromIndex(node);
       }
@@ -4104,13 +4104,18 @@ var TreeElement = (function () {
         return null;
       }
       let requestUrl = new RequestUrl(url);
-      if (node?.id) {
+
+      // An id can be 0, so compare with null instead of testing for a truthy
+      // value.
+      if (node) {
         // Load on demand of a subtree; add node parameter
-        requestUrl._setSearchParam("node", node.id.toString());
+        if (node.id != null) {
+          requestUrl._setSearchParam("node", node.id.toString());
+        }
       } else {
         // Add selected_node parameter
         let selectedNodeId = this._getNodeIdToBeSelected();
-        if (selectedNodeId) {
+        if (selectedNodeId != null) {
           requestUrl._setSearchParam("selected_node", selectedNodeId.toString());
         }
       }
