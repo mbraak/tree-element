@@ -13,12 +13,12 @@ All notable changes to tree-element are documented here. The format is based on
 ### Fixed
 
 - A node with id `0` was treated as a node without an id in some places:
-  - Loading its children on demand didn't add `node=0` to the url.
-  - A saved state that selects it didn't add `selected_node=0` to the url.
+  - Loading its children on demand didn't add `node=0` to the URL.
+  - A saved state that selects it didn't add `selected_node=0` to the URL.
   - `saveState` and `getState` didn't save it as an open folder.
   - `updateNode` didn't update the id index when the id changed to `0`.
 - Loading the children of a node without an id on demand added the
-  `selected_node` parameter to the url, as if the whole tree was loaded.
+  `selected_node` parameter to the URL, as if the whole tree was loaded.
 
 ## 0.4.1 - 2026-11-14
 
