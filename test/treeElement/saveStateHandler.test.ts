@@ -320,6 +320,17 @@ describe("getState", () => {
 
     expect(saveStateHandler.getState().open_nodes).toStrictEqual([1, 2]);
   });
+
+  it("returns an open folder with id 0", () => {
+    const tree = new Node(null, true).loadFromData([
+      { children: [{ id: 1, name: "child" }], id: 0, name: "folder" },
+    ]);
+    (tree.getNodeById(0) as Node).is_open = true;
+
+    const saveStateHandler = createSaveStateHandler({ getTree: () => tree });
+
+    expect(saveStateHandler.getState().open_nodes).toStrictEqual([0]);
+  });
 });
 
 describe("setInitialState: loading on demand", () => {

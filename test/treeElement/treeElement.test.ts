@@ -599,5 +599,68 @@ describe("TreeElement", () => {
         new URL(requestUrls[0] ?? "").searchParams.get("selected_node"),
       ).toBe("126");
     });
+
+    it("asks for the node that the saved state selects when its id is 0", async () => {
+      const requestUrls: string[] = [];
+      server.use(
+        http.get("/tree/", ({ request }) => {
+          requestUrls.push(request.url);
+          return HttpResponse.json(exampleData);
+        }),
+      );
+      localStorage.setItem("tree", '{"selected_node":[0]}');
+
+      createTreeElement({
+        data: undefined,
+        dataUrl: "/tree/",
+        saveState: true,
+      });
+
+      await screen.findByRole("treeitem", { name: "node1" });
+
+      expect(
+        new URL(requestUrls[0] ?? "").searchParams.get("selected_node"),
+      ).toBe("0");
+    });
+
+    describe("when the children of a node are loaded on demand", () => {
+      const searchParams: URLSearchParams[] = [];
+
+      beforeEach(() => {
+        searchParams.length = 0;
+
+        server.use(
+          http.get("/tree/", ({ request }) => {
+            searchParams.push(new URL(request.url).searchParams);
+            return HttpResponse.json([{ name: "child" }]);
+          }),
+        );
+      });
+
+      it("adds the id of the node when it is 0", async () => {
+        const tree = createTreeElement({
+          data: [{ id: 0, load_on_demand: true, name: "folder" }],
+          dataUrl: "/tree/",
+        });
+
+        await tree.openNode(tree.getNodeByNameMustExist("folder"));
+
+        expect(searchParams[0]?.get("node")).toBe("0");
+      });
+
+      it("adds no node and no selected_node when the node has no id", async () => {
+        localStorage.setItem("tree", '{"selected_node":[126]}');
+        const tree = createTreeElement({
+          data: [{ load_on_demand: true, name: "folder" }],
+          dataUrl: "/tree/",
+          saveState: true,
+        });
+
+        await tree.openNode(tree.getNodeByNameMustExist("folder"));
+
+        expect(searchParams[0]?.has("node")).toBeFalse();
+        expect(searchParams[0]?.has("selected_node")).toBeFalse();
+      });
+    });
   });
 });
