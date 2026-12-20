@@ -78,7 +78,7 @@ export default class SaveStateHandler {
       const openNodes: NodeId[] = [];
 
       this.getTree()?.iterate((node: Node) => {
-        if (node.is_open && node.id && node.hasChildren()) {
+        if (node.is_open && node.id != null && node.hasChildren()) {
           openNodes.push(node.id);
         }
         return true;

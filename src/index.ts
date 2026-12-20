@@ -888,7 +888,7 @@ export default class TreeElement {
    */
   public updateNode(node: Node, data: NodeData): void {
     const idIsChanged =
-      typeof data === "object" && data.id && data.id !== node.id;
+      typeof data === "object" && data.id != null && data.id !== node.id;
 
     if (idIsChanged) {
       this.tree.removeNodeFromIndex(node);
@@ -1007,13 +1007,17 @@ export default class TreeElement {
 
     const requestUrl = new RequestUrl(url);
 
-    if (node?.id) {
+    // An id can be 0, so compare with null instead of testing for a truthy
+    // value.
+    if (node) {
       // Load on demand of a subtree; add node parameter
-      requestUrl.setSearchParam("node", node.id.toString());
+      if (node.id != null) {
+        requestUrl.setSearchParam("node", node.id.toString());
+      }
     } else {
       // Add selected_node parameter
       const selectedNodeId = this.getNodeIdToBeSelected();
-      if (selectedNodeId) {
+      if (selectedNodeId != null) {
         requestUrl.setSearchParam("selected_node", selectedNodeId.toString());
       }
     }
