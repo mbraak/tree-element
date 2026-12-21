@@ -46,20 +46,21 @@ const createKeyHandler = ({
   toggleNodeInSelection = vi.fn(),
   triggerEvent = vi.fn(() => true),
 }: CreateKeyHandlerParams = {}) =>
-  new KeyHandler({
-    closeNode,
-    focusNode,
-    getActiveNode,
-    getFocusedNode,
-    getSelectedNode,
-    getTree,
+  new KeyHandler(
+    {
+      closeNode,
+      focusNode,
+      getActiveNode,
+      getFocusedNode,
+      getSelectedNode,
+      getTree,
+      openNode,
+      triggerEvent,
+    },
+    { selectSingleNode: selectNode, toggleNodeInSelection },
     keyboardSupport,
     multiSelect,
-    openNode,
-    selectNode,
-    toggleNodeInSelection,
-    triggerEvent,
-  });
+  );
 
 const pressKey = (key: string) => {
   const event = new KeyboardEvent("keydown", { cancelable: true, key });

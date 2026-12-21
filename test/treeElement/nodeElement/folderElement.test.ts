@@ -32,18 +32,18 @@ const createFolderElement = ({
 
   const setNodeElement = vi.fn();
 
-  const renderer = new ElementsRenderer({
-    autoEscape: true,
-    buttonLeft: false,
-    classNames: defaultClassNames,
-    dragAndDrop: false,
-    getTree: () => tree,
-    htmlElement: treeElement,
-    isNodeSelected: () => false,
-    multiSelect: false,
-    setNodeElement,
-    showEmptyFolder: false,
-  });
+  const renderer = new ElementsRenderer(
+    { getTree: () => tree, isNodeSelected: () => false, setNodeElement },
+    treeElement,
+    defaultClassNames,
+    {
+      autoEscape: true,
+      buttonLeft: false,
+      dragAndDrop: false,
+      multiSelect: false,
+      showEmptyFolder: false,
+    },
+  );
   renderer.renderFromRoot();
 
   const triggerEvent = vi.fn();
@@ -358,18 +358,22 @@ describe("open: a folder that is not rendered", () => {
     const treeElement = document.createElement("div");
     document.body.append(treeElement);
 
-    const renderer = new ElementsRenderer({
-      autoEscape: true,
-      buttonLeft: false,
-      classNames: defaultClassNames,
-      dragAndDrop: false,
-      getTree: () => tree,
-      htmlElement: treeElement,
-      isNodeSelected: () => false,
-      multiSelect: false,
-      setNodeElement: vi.fn(),
-      showEmptyFolder: false,
-    });
+    const renderer = new ElementsRenderer(
+      {
+        getTree: () => tree,
+        isNodeSelected: () => false,
+        setNodeElement: vi.fn(),
+      },
+      treeElement,
+      defaultClassNames,
+      {
+        autoEscape: true,
+        buttonLeft: false,
+        dragAndDrop: false,
+        multiSelect: false,
+        showEmptyFolder: false,
+      },
+    );
     renderer.renderFromRoot();
     const treeHtml = treeElement.outerHTML;
 

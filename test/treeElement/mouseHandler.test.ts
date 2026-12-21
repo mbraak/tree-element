@@ -40,20 +40,21 @@ const createMouseHandler = ({
   triggerEvent = vi.fn(),
   useContextMenu = true,
 }: CreateMouseHandlerParams) => {
-  const mouseHandler = new MouseHandler({
-    classNames: defaultClassNames,
+  const mouseHandler = new MouseHandler(
+    {
+      clickTitle: onClickTitle,
+      getNode,
+      mouseCapture: onMouseCapture,
+      mouseDrag: onMouseDrag,
+      mouseStart: onMouseStart,
+      mouseStop: onMouseStop,
+      toggle: onClickButton,
+      triggerEvent,
+    },
     element,
-    getMouseDelay,
-    getNode,
-    onClickButton,
-    onClickTitle,
-    onMouseCapture,
-    onMouseDrag,
-    onMouseStart,
-    onMouseStop,
-    triggerEvent,
-    useContextMenu,
-  });
+    defaultClassNames,
+    { startDndDelay: getMouseDelay(), useContextMenu },
+  );
 
   // A drag adds listeners to the document. Remove them after the test, so that
   // the handler of an earlier test can't react to the events of a later one.

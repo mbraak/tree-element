@@ -5,56 +5,41 @@ import type {
   TriggerEvent,
 } from "./methodTypes";
 import type { Node, NodeId } from "./node";
-import type { OnCanSelectNode } from "./options";
+import type { TreeElementOptions } from "./options";
 
-export interface SelectNodeOptions {
-  mustSetFocus?: boolean;
-  mustToggle?: boolean;
-}
+// The options the handler reads. TreeElement passes its own options object,
+// which setOption changes in place.
+export type SelectNodeHandlerOptions = Pick<
+  TreeElementOptions,
+  "onCanSelectNode" | "selectable"
+>;
 
-interface SelectNodeHandlerParameters {
+// What the handler calls on the tree. TreeElement passes itself.
+export interface SelectNodeHandlerTree {
   getNodeById: GetNodeById;
   getNodeElementForNode: GetNodeElementForNode;
-  getOnCanSelectNode: () => OnCanSelectNode | undefined;
-  getSelectable: () => boolean;
   openParents: OpenParents;
   saveState: () => void;
   triggerEvent: TriggerEvent;
   updateTabStop: () => void;
 }
 
+export interface SelectNodeOptions {
+  mustSetFocus?: boolean;
+  mustToggle?: boolean;
+}
+
 export default class SelectNodeHandler {
-  private getNodeById: GetNodeById;
-  private getNodeElementForNode: GetNodeElementForNode;
-  private getOnCanSelectNode: () => OnCanSelectNode | undefined;
-  private getSelectable: () => boolean;
-  private openParents: OpenParents;
-  private saveState: () => void;
+  private options: SelectNodeHandlerOptions;
   private selectedNodes: Set<NodeId>;
   private selectedSingleNode: Node | null;
-  private triggerEvent: TriggerEvent;
-  private updateTabStop: () => void;
+  private tree: SelectNodeHandlerTree;
 
-  constructor({
-    getNodeById,
-    getNodeElementForNode,
-    getOnCanSelectNode,
-    getSelectable,
-    openParents,
-    saveState,
-    triggerEvent,
-    updateTabStop,
-  }: SelectNodeHandlerParameters) {
-    this.getNodeById = getNodeById;
-    this.getNodeElementForNode = getNodeElementForNode;
-    this.getOnCanSelectNode = getOnCanSelectNode;
-    this.getSelectable = getSelectable;
-    this.openParents = openParents;
-    this.saveState = saveState;
+  constructor(tree: SelectNodeHandlerTree, options: SelectNodeHandlerOptions) {
+    this.options = options;
     this.selectedNodes = new Set<NodeId>();
     this.selectedSingleNode = null;
-    this.triggerEvent = triggerEvent;
-    this.updateTabStop = updateTabStop;
+    this.tree = tree;
   }
 
   public addToSelection(node: Node): void {
@@ -84,7 +69,7 @@ export default class SelectNodeHandler {
     const selectedNodes: Node[] = [];
 
     this.selectedNodes.forEach((id) => {
-      const node = this.getNodeById(id);
+      const node = this.tree.getNodeById(id);
       if (node) {
         selectedNodes.push(node);
       }
@@ -103,7 +88,7 @@ export default class SelectNodeHandler {
     const selectedNodes: Node[] = [];
 
     this.selectedNodes.forEach((id) => {
-      const node = this.getNodeById(id);
+      const node = this.tree.getNodeById(id);
       if (node && parent.isParentOf(node)) {
         selectedNodes.push(node);
       }
@@ -168,11 +153,11 @@ export default class SelectNodeHandler {
         }
 
         for (const otherNode of otherSelectedNodes) {
-          this.triggerEvent("tree.deselect", { node: otherNode });
+          this.tree.triggerEvent("tree.deselect", { node: otherNode });
         }
       } else if (selectOptions.mustToggle) {
         this.deselectNode(node);
-        this.triggerEvent("tree.deselect", { node });
+        this.tree.triggerEvent("tree.deselect", { node });
       }
     } else {
       // tree.select reports the first deselected node; the others, from a
@@ -185,21 +170,21 @@ export default class SelectNodeHandler {
       }
 
       this.addToSelection(node);
-      this.openParents(node);
-      this.getNodeElementForNode(node).select(selectOptions.mustSetFocus);
+      this.tree.openParents(node);
+      this.tree.getNodeElementForNode(node).select(selectOptions.mustSetFocus);
 
       for (const otherNode of alsoDeselectedNodes) {
-        this.triggerEvent("tree.deselect", { node: otherNode });
+        this.tree.triggerEvent("tree.deselect", { node: otherNode });
       }
 
-      this.triggerEvent("tree.select", {
+      this.tree.triggerEvent("tree.select", {
         deselectedNode,
         node,
       });
     }
 
-    this.updateTabStop();
-    this.saveState();
+    this.tree.updateTabStop();
+    this.tree.saveState();
   }
 
   /* Add a node to the selection, or remove it when it is selected, without
@@ -213,30 +198,30 @@ export default class SelectNodeHandler {
 
     if (this.isNodeSelected(node)) {
       this.deselectNode(node);
-      this.triggerEvent("tree.deselect", { node });
+      this.tree.triggerEvent("tree.deselect", { node });
     } else {
       this.addToSelection(node);
-      this.openParents(node);
-      this.getNodeElementForNode(node).select(mustSetFocus);
+      this.tree.openParents(node);
+      this.tree.getNodeElementForNode(node).select(mustSetFocus);
 
-      this.triggerEvent("tree.select", { deselectedNode: null, node });
+      this.tree.triggerEvent("tree.select", { deselectedNode: null, node });
     }
 
-    this.updateTabStop();
-    this.saveState();
+    this.tree.updateTabStop();
+    this.tree.saveState();
   }
 
   private canSelect(node: Node): boolean {
-    if (!this.getSelectable()) {
+    if (!this.options.selectable) {
       return false;
     }
 
-    const onCanSelectNode = this.getOnCanSelectNode();
+    const onCanSelectNode = this.options.onCanSelectNode;
     return onCanSelectNode ? onCanSelectNode(node) : true;
   }
 
   private deselectNode(node: Node): void {
     this.removeFromSelection(node);
-    this.getNodeElementForNode(node).deselect();
+    this.tree.getNodeElementForNode(node).deselect();
   }
 }

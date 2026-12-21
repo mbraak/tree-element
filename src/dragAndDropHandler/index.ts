@@ -9,18 +9,40 @@ import type {
 import type { PositionInfo } from "../mouseUtils";
 import type { Node } from "../node";
 import type NodeElement from "../nodeElement";
-import type {
-  DragMethod,
-  OnCanMove,
-  OnCanMoveTo,
-  OnIsMoveHandle,
-} from "../options";
+import type { TreeElementOptions } from "../options";
 import type { DropHint, HitArea } from "./types";
 
 import { getElementPosition } from "../positionUtils";
 import binarySearch from "./binarySearch";
 import DragElement from "./dragElement";
 import generateHitAreas from "./generateHitAreas";
+
+// The options the handler reads: TreeElement passes its options object.
+export type DragAndDropHandlerOptions = Pick<
+  TreeElementOptions,
+  | "autoEscape"
+  | "onCanMove"
+  | "onCanMoveTo"
+  | "onDragMove"
+  | "onDragStop"
+  | "onIsMoveHandle"
+  | "openFolderDelay"
+>;
+
+// What the handler calls on the scroll handler.
+export interface DragAndDropHandlerScroll {
+  getScrollLeft: GetScrollLeft;
+}
+
+// What the handler calls on the tree. TreeElement passes itself.
+export interface DragAndDropHandlerTree {
+  getNodeElement: (element: HTMLElement) => NodeElement | null;
+  getNodeElementForNode: (node: Node) => NodeElement;
+  getTree: GetTree;
+  openNode: OpenNode;
+  refreshElements: RefreshElements;
+  triggerEvent: TriggerEvent;
+}
 
 interface Dimensions {
   bottom: number;
@@ -29,89 +51,32 @@ interface Dimensions {
   top: number;
 }
 
-interface DragAndDropHandlerParams {
-  autoEscape?: boolean;
-  classNames: ClassNames;
-  getNodeElement: GetNodeElement;
-  getNodeElementForNode: GetNodeElementForNode;
-  getScrollLeft: GetScrollLeft;
-  getTree: GetTree;
-  onCanMove?: OnCanMove;
-  onCanMoveTo?: OnCanMoveTo;
-  onDragMove?: DragMethod;
-  onDragStop?: DragMethod;
-  onIsMoveHandle?: OnIsMoveHandle;
-  openFolderDelay: false | number;
-  openNode: OpenNode;
-  refreshElements: RefreshElements;
-  treeElement: HTMLElement;
-  triggerEvent: TriggerEvent;
-}
-type GetNodeElement = (element: HTMLElement) => NodeElement | null;
-
-type GetNodeElementForNode = (node: Node) => NodeElement;
-
 export class DragAndDropHandler {
   public currentItem: NodeElement | null;
   public hitAreas: HitArea[];
   public hoveredArea: HitArea | null;
   public isDragging: boolean;
-
-  private autoEscape?: boolean;
   private classNames: ClassNames;
   private dragElement: DragElement | null;
-  private getNodeElement: GetNodeElement;
-  private getNodeElementForNode: GetNodeElementForNode;
-  private getScrollLeft: GetScrollLeft;
-  private getTree: GetTree;
-  private onCanMove?: OnCanMove;
-  private onCanMoveTo?: OnCanMoveTo;
-  private onDragMove?: DragMethod;
-  private onDragStop?: DragMethod;
-  private onIsMoveHandle?: OnIsMoveHandle;
-  private openFolderDelay: false | number;
   private openFolderTimer: null | number;
-  private openNode: OpenNode;
+  private options: DragAndDropHandlerOptions;
   private previousGhost: DropHint | null;
-  private refreshElements: RefreshElements;
+  private scroll: DragAndDropHandlerScroll;
+  private tree: DragAndDropHandlerTree;
   private treeElement: HTMLElement;
-  private triggerEvent: TriggerEvent;
 
-  constructor({
-    autoEscape,
-    classNames,
-    getNodeElement,
-    getNodeElementForNode,
-    getScrollLeft,
-    getTree,
-    onCanMove,
-    onCanMoveTo,
-    onDragMove,
-    onDragStop,
-    onIsMoveHandle,
-    openFolderDelay,
-    openNode,
-    refreshElements,
-    treeElement,
-    triggerEvent,
-  }: DragAndDropHandlerParams) {
-    this.autoEscape = autoEscape;
+  constructor(
+    tree: DragAndDropHandlerTree,
+    scroll: DragAndDropHandlerScroll,
+    treeElement: HTMLElement,
+    classNames: ClassNames,
+    options: DragAndDropHandlerOptions,
+  ) {
     this.classNames = classNames;
-    this.getNodeElement = getNodeElement;
-    this.getNodeElementForNode = getNodeElementForNode;
-    this.getScrollLeft = getScrollLeft;
-    this.getTree = getTree;
-    this.onCanMove = onCanMove;
-    this.onCanMoveTo = onCanMoveTo;
-    this.onDragMove = onDragMove;
-    this.onDragStop = onDragStop;
-    this.onIsMoveHandle = onIsMoveHandle;
-    this.openFolderDelay = openFolderDelay;
-    this.openNode = openNode;
-    this.refreshElements = refreshElements;
+    this.options = options;
+    this.scroll = scroll;
+    this.tree = tree;
     this.treeElement = treeElement;
-    this.triggerEvent = triggerEvent;
-
     this.hoveredArea = null;
     this.hitAreas = [];
     this.isDragging = false;
@@ -129,13 +94,17 @@ export class DragAndDropHandler {
       return null;
     }
 
-    if (this.onIsMoveHandle && !this.onIsMoveHandle(element)) {
+    if (this.options.onIsMoveHandle && !this.options.onIsMoveHandle(element)) {
       return null;
     }
 
-    let nodeElement = this.getNodeElement(element);
+    let nodeElement = this.tree.getNodeElement(element);
 
-    if (nodeElement && this.onCanMove && !this.onCanMove(nodeElement.node)) {
+    if (
+      nodeElement &&
+      this.options.onCanMove &&
+      !this.options.onCanMove(nodeElement.node)
+    ) {
       nodeElement = null;
     }
 
@@ -171,8 +140,11 @@ export class DragAndDropHandler {
       this.hoveredArea = area;
     }
 
-    if (!area && this.onDragMove) {
-      this.onDragMove(this.currentItem.node, positionInfo.originalEvent);
+    if (!area && this.options.onDragMove) {
+      this.options.onDragMove(
+        this.currentItem.node,
+        positionInfo.originalEvent,
+      );
     }
 
     return true;
@@ -190,7 +162,7 @@ export class DragAndDropHandler {
     const node = this.currentItem.node;
 
     this.dragElement = new DragElement({
-      autoEscape: this.autoEscape ?? true,
+      autoEscape: this.options.autoEscape,
       classNames: this.classNames,
       nodeName: node.name,
       offsetX: positionInfo.pageX - left,
@@ -220,8 +192,8 @@ export class DragAndDropHandler {
 
     this.isDragging = false;
 
-    if (!this.hoveredArea && currentItem && this.onDragStop) {
-      this.onDragStop(currentItem.node, positionInfo.originalEvent);
+    if (!this.hoveredArea && currentItem && this.options.onDragStop) {
+      this.options.onDragStop(currentItem.node, positionInfo.originalEvent);
     }
   }
 
@@ -234,7 +206,7 @@ export class DragAndDropHandler {
 
     const currentNode = this.currentItem.node;
     this.generateHitAreas(currentNode);
-    this.currentItem = this.getNodeElementForNode(currentNode);
+    this.currentItem = this.tree.getNodeElementForNode(currentNode);
 
     if (this.isDragging) {
       this.currentItem.element.classList.add(this.classNames.moving);
@@ -242,8 +214,8 @@ export class DragAndDropHandler {
   }
 
   private canMoveToArea(area: HitArea, currentItem: NodeElement): boolean {
-    return this.onCanMoveTo
-      ? this.onCanMoveTo(currentItem.node, area.node, area.position)
+    return this.options.onCanMoveTo
+      ? this.options.onCanMoveTo(currentItem.node, area.node, area.position)
       : true;
   }
 
@@ -277,7 +249,7 @@ export class DragAndDropHandler {
   }
 
   private generateHitAreas(currentNode: Node): void {
-    const tree = this.getTree();
+    const tree = this.tree.getTree();
 
     this.hitAreas = tree
       ? generateHitAreas(tree, currentNode, this.getTreeDimensions().bottom)
@@ -288,7 +260,7 @@ export class DragAndDropHandler {
     // Return the dimensions of the tree. Add a margin to the bottom to allow
     // to drag-and-drop after the last element.
     const treePosition = getElementPosition(this.treeElement);
-    const left = treePosition.left + this.getScrollLeft();
+    const left = treePosition.left + this.scroll.getScrollLeft();
     const top = treePosition.top;
 
     return {
@@ -321,7 +293,7 @@ export class DragAndDropHandler {
     }
 
     const doMove = (): void => {
-      const tree = this.getTree();
+      const tree = this.tree.getTree();
 
       if (!tree) {
         return;
@@ -330,11 +302,11 @@ export class DragAndDropHandler {
       tree.moveNode(movedNode, targetNode, position);
 
       this.treeElement.textContent = "";
-      this.refreshElements(null);
+      this.tree.refreshElements(null);
     };
 
     if (
-      this.triggerEvent("tree.move", {
+      this.tree.triggerEvent("tree.move", {
         moveInfo: {
           doMove,
           movedNode,
@@ -375,7 +347,7 @@ export class DragAndDropHandler {
 
   private startOpenFolderTimer(folder: Node): void {
     const openFolder = (): void => {
-      void this.openNode(folder).then(() => {
+      void this.tree.openNode(folder).then(() => {
         this.refresh();
         this.updateDropHint();
       });
@@ -383,7 +355,7 @@ export class DragAndDropHandler {
 
     this.stopOpenFolderTimer();
 
-    const openFolderDelay = this.openFolderDelay;
+    const openFolderDelay = this.options.openFolderDelay;
 
     if (openFolderDelay !== false) {
       this.openFolderTimer = window.setTimeout(openFolder, openFolderDelay);
@@ -408,7 +380,7 @@ export class DragAndDropHandler {
     this.removeDropHint();
 
     // add new drop hint
-    const nodeElement = this.getNodeElementForNode(this.hoveredArea.node);
+    const nodeElement = this.tree.getNodeElementForNode(this.hoveredArea.node);
     this.previousGhost = nodeElement.addDropHint(this.hoveredArea.position);
   }
 }

@@ -85,23 +85,28 @@ const createDragAndDropHandler = ({
     return null;
   });
 
-  const dragAndDropHandler = new DragAndDropHandler({
-    classNames: defaultClassNames,
-    getNodeElement,
-    getNodeElementForNode,
-    getScrollLeft,
-    getTree: getTree ?? vi.fn(() => tree),
-    onCanMove,
-    onCanMoveTo,
-    onDragMove,
-    onDragStop,
-    onIsMoveHandle,
-    openFolderDelay: openFolderDelay,
-    openNode: openNode ?? vi.fn(),
-    refreshElements,
-    treeElement: treeElement,
-    triggerEvent,
-  });
+  const dragAndDropHandler = new DragAndDropHandler(
+    {
+      getNodeElement,
+      getNodeElementForNode,
+      getTree: getTree ?? vi.fn(() => tree),
+      openNode: openNode ?? vi.fn(),
+      refreshElements,
+      triggerEvent,
+    },
+    { getScrollLeft },
+    treeElement,
+    defaultClassNames,
+    {
+      autoEscape: true,
+      onCanMove,
+      onCanMoveTo,
+      onDragMove,
+      onDragStop,
+      onIsMoveHandle,
+      openFolderDelay,
+    },
+  );
 
   return { dragAndDropHandler, refreshElements, treeElement, triggerEvent };
 };

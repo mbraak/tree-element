@@ -2,28 +2,34 @@ import type { ClassNames } from "./classNames";
 import type { FolderIcons } from "./folderOpenState";
 import type { GetTree, IsNodeSelected } from "./methodTypes";
 import type { Node } from "./node";
-import type { IconElement, OnCreateLi } from "./options";
+import type { IconElement, TreeElementOptions } from "./options";
 
 import { setFolderLiOpenState, setTogglerOpenState } from "./folderOpenState";
 
-interface ElementsRendererParams {
-  ariaLabel?: string;
-  ariaLabelledBy?: string;
-  autoEscape: boolean;
-  buttonLeft: boolean;
-  classNames: ClassNames;
-  closedIcon?: IconElement;
-  dragAndDrop: boolean;
+// The options the renderer reads: TreeElement passes its options object.
+// dragAndDrop, multiSelect and tabIndex are read once; after that they
+// change through the setters.
+export type ElementsRendererOptions = Pick<
+  TreeElementOptions,
+  | "ariaLabel"
+  | "ariaLabelledBy"
+  | "autoEscape"
+  | "buttonLeft"
+  | "closedIcon"
+  | "dragAndDrop"
+  | "multiSelect"
+  | "onCreateLi"
+  | "openedIcon"
+  | "rtl"
+  | "showEmptyFolder"
+  | "tabIndex"
+>;
+
+// What the renderer calls on the tree. TreeElement passes itself.
+export interface ElementsRendererTree {
   getTree: GetTree;
-  htmlElement: HTMLElement;
   isNodeSelected: IsNodeSelected;
-  multiSelect: boolean;
-  onCreateLi?: OnCreateLi;
-  openedIcon?: IconElement;
-  rtl?: boolean;
   setNodeElement: (element: HTMLElement, node: Node) => void;
-  showEmptyFolder: boolean;
-  tabIndex?: number;
 }
 
 /* Renders the tree to html.
@@ -39,64 +45,35 @@ interface ElementsRendererParams {
  */
 export default class ElementsRenderer {
   public icons: FolderIcons;
-  private ariaLabel?: string;
-  private ariaLabelledBy?: string;
-  private autoEscape: boolean;
-  private buttonLeft: boolean;
   private classNames: ClassNames;
   private closedFolderTemplate: HTMLLIElement;
   private dragAndDrop: boolean;
-  private getTree: GetTree;
   private groupUlTemplate: HTMLUListElement;
   private htmlElement: HTMLElement;
-  private isNodeSelected: IsNodeSelected;
   private multiSelect: boolean;
   private nodeTemplate: HTMLLIElement;
-  private onCreateLi?: OnCreateLi;
   private openedFolderTemplate: HTMLLIElement;
+  private options: ElementsRendererOptions;
   private rootUlTemplate: HTMLUListElement;
-  private rtl?: boolean;
-  private setNodeElement: (element: HTMLElement, node: Node) => void;
-  private showEmptyFolder: boolean;
   private tabIndex?: number;
+  private tree: ElementsRendererTree;
 
-  constructor({
-    ariaLabel,
-    ariaLabelledBy,
-    autoEscape,
-    buttonLeft,
-    classNames,
-    closedIcon = "-",
-    dragAndDrop,
-    getTree,
-    htmlElement,
-    isNodeSelected,
-    multiSelect,
-    onCreateLi,
-    openedIcon = "+",
-    rtl,
-    setNodeElement,
-    showEmptyFolder,
-    tabIndex,
-  }: ElementsRendererParams) {
-    this.ariaLabel = ariaLabel;
-    this.ariaLabelledBy = ariaLabelledBy;
-    this.autoEscape = autoEscape;
-    this.buttonLeft = buttonLeft;
+  constructor(
+    tree: ElementsRendererTree,
+    htmlElement: HTMLElement,
+    classNames: ClassNames,
+    options: ElementsRendererOptions,
+  ) {
     this.classNames = classNames;
-    this.dragAndDrop = dragAndDrop;
-    this.getTree = getTree;
+    this.dragAndDrop = options.dragAndDrop;
     this.htmlElement = htmlElement;
-    this.isNodeSelected = isNodeSelected;
-    this.multiSelect = multiSelect;
-    this.onCreateLi = onCreateLi;
-    this.rtl = rtl;
-    this.setNodeElement = setNodeElement;
-    this.showEmptyFolder = showEmptyFolder;
-    this.tabIndex = tabIndex;
+    this.multiSelect = options.multiSelect;
+    this.options = options;
+    this.tabIndex = options.tabIndex;
+    this.tree = tree;
     this.icons = {
-      closed: this.createButtonElement(closedIcon),
-      opened: this.createButtonElement(openedIcon),
+      closed: this.createButtonElement(options.closedIcon ?? "-"),
+      opened: this.createButtonElement(options.openedIcon ?? "+"),
     };
 
     const templates = this.createTemplates();
@@ -146,7 +123,7 @@ export default class ElementsRenderer {
   public renderFromRoot(): void {
     this.htmlElement.textContent = "";
 
-    const tree = this.getTree();
+    const tree = this.tree.getTree();
 
     if (tree) {
       this.createDomElements(this.htmlElement, tree.children, true, 1);
@@ -199,7 +176,7 @@ export default class ElementsRenderer {
 
   private attachNodeData(node: Node, li: HTMLElement): void {
     node.element = li;
-    this.setNodeElement(li, node);
+    this.tree.setNodeElement(li, node);
   }
 
   /* Returns the template of a toggler icon; it is cloned for every folder.
@@ -256,7 +233,7 @@ export default class ElementsRenderer {
     // li > div > [toggler], title span, [toggler]
     const div = li.firstChild as HTMLDivElement;
     const titleSpan = div.childNodes[
-      this.buttonLeft ? 1 : 0
+      this.options.buttonLeft ? 1 : 0
     ] as HTMLSpanElement;
 
     this.fillNode(li, titleSpan, node.name, isSelected, level);
@@ -289,14 +266,14 @@ export default class ElementsRenderer {
     toggler.setAttribute("aria-hidden", "true");
     setTogglerOpenState(toggler, isOpen, this.classNames, this.icons);
 
-    if (this.buttonLeft) {
+    if (this.options.buttonLeft) {
       div.append(toggler);
     }
 
     // title span
     div.append(this.createTitleSpanTemplate(true));
 
-    if (!this.buttonLeft) {
+    if (!this.options.buttonLeft) {
       div.append(toggler);
     }
 
@@ -308,10 +285,10 @@ export default class ElementsRenderer {
    * Call onCreateLi
    */
   private createLi(node: Node, level: number): HTMLLIElement {
-    const isSelected = this.isNodeSelected(node);
+    const isSelected = this.tree.isNodeSelected(node);
 
     const mustShowFolder =
-      node.isFolder() || (node.isEmptyFolder && this.showEmptyFolder);
+      node.isFolder() || (node.isEmptyFolder && this.options.showEmptyFolder);
 
     const li = mustShowFolder
       ? this.createFolderLi(node, level, isSelected)
@@ -319,8 +296,8 @@ export default class ElementsRenderer {
 
     this.attachNodeData(node, li);
 
-    if (this.onCreateLi) {
-      this.onCreateLi(node, li, isSelected);
+    if (this.options.onCreateLi) {
+      this.options.onCreateLi(node, li, isSelected);
     }
 
     return li;
@@ -405,7 +382,7 @@ export default class ElementsRenderer {
       classes += ` ${this.classNames.titleFolder}`;
     }
 
-    classes += ` ${this.buttonLeft ? this.classNames.titleButtonLeft : this.classNames.titleButtonRight}`;
+    classes += ` ${this.options.buttonLeft ? this.classNames.titleButtonLeft : this.classNames.titleButtonRight}`;
 
     titleSpan.className = classes;
 
@@ -420,7 +397,7 @@ export default class ElementsRenderer {
       classString = this.classNames.tree;
       role = "tree";
 
-      if (this.rtl) {
+      if (this.options.rtl) {
         classString += ` ${this.classNames.rtl}`;
       }
     } else {
@@ -438,12 +415,12 @@ export default class ElementsRenderer {
     ul.setAttribute("role", role);
 
     if (isRootNode) {
-      if (this.ariaLabel !== undefined) {
-        ul.setAttribute("aria-label", this.ariaLabel);
+      if (this.options.ariaLabel !== undefined) {
+        ul.setAttribute("aria-label", this.options.ariaLabel);
       }
 
-      if (this.ariaLabelledBy !== undefined) {
-        ul.setAttribute("aria-labelledby", this.ariaLabelledBy);
+      if (this.options.ariaLabelledBy !== undefined) {
+        ul.setAttribute("aria-labelledby", this.options.ariaLabelledBy);
       }
 
       if (this.multiSelect) {
@@ -477,7 +454,7 @@ export default class ElementsRenderer {
       }
     }
 
-    if (this.autoEscape) {
+    if (this.options.autoEscape) {
       titleSpan.textContent = nodeName;
     } else {
       // eslint-disable-next-line no-unsanitized/property -- the user opted out of escaping with autoEscape: false
@@ -492,7 +469,7 @@ export default class ElementsRenderer {
   private getButtonClasses(): string {
     const classes = [this.classNames.toggler, this.classNames.common];
 
-    if (this.buttonLeft) {
+    if (this.options.buttonLeft) {
       classes.push(this.classNames.togglerLeft);
     } else {
       classes.push(this.classNames.togglerRight);
