@@ -14,10 +14,10 @@ describe("checkHorizontalScrolling", () => {
     const refreshHitAreas = vi.fn();
     const treeElement = document.createElement("div");
 
-    const documentScrollParent = new DocumentScrollParent({
-      refreshHitAreas,
+    const documentScrollParent = new DocumentScrollParent(
       treeElement,
-    });
+      refreshHitAreas,
+    );
 
     documentScrollParent.checkHorizontalScrolling(10);
 
@@ -40,10 +40,10 @@ describe("checkHorizontalScrolling", () => {
     const refreshHitAreas = vi.fn();
     const treeElement = document.createElement("div");
 
-    const documentScrollParent = new DocumentScrollParent({
-      refreshHitAreas,
+    const documentScrollParent = new DocumentScrollParent(
       treeElement,
-    });
+      refreshHitAreas,
+    );
 
     documentScrollParent.checkHorizontalScrolling(10);
 
@@ -77,10 +77,10 @@ describe("checkVerticalScrolling", () => {
     const refreshHitAreas = vi.fn();
     const treeElement = document.createElement("div");
 
-    const documentScrollParent = new DocumentScrollParent({
-      refreshHitAreas,
+    const documentScrollParent = new DocumentScrollParent(
       treeElement,
-    });
+      refreshHitAreas,
+    );
 
     documentScrollParent.checkVerticalScrolling(10);
 
@@ -103,10 +103,10 @@ describe("checkVerticalScrolling", () => {
     const refreshHitAreas = vi.fn();
     const treeElement = document.createElement("div");
 
-    const documentScrollParent = new DocumentScrollParent({
-      refreshHitAreas,
+    const documentScrollParent = new DocumentScrollParent(
       treeElement,
-    });
+      refreshHitAreas,
+    );
 
     documentScrollParent.checkVerticalScrolling(10);
 

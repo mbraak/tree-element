@@ -1,27 +1,18 @@
 import type { ClassNames } from "../classNames";
 
-interface DragElementParams {
-  autoEscape: boolean;
-  classNames: ClassNames;
-  nodeName: string;
-  offsetX: number;
-  offsetY: number;
-  treeElement: HTMLElement;
-}
-
 class DragElement {
   private element: HTMLElement;
   private offsetX: number;
   private offsetY: number;
 
-  constructor({
-    autoEscape,
-    classNames,
-    nodeName,
-    offsetX,
-    offsetY,
-    treeElement,
-  }: DragElementParams) {
+  constructor(
+    nodeName: string,
+    offsetX: number,
+    offsetY: number,
+    treeElement: HTMLElement,
+    classNames: ClassNames,
+    autoEscape: boolean,
+  ) {
     this.offsetX = offsetX;
     this.offsetY = offsetY;
 

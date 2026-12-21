@@ -161,14 +161,14 @@ export class DragAndDropHandler {
 
     const node = this.currentItem.node;
 
-    this.dragElement = new DragElement({
-      autoEscape: this.options.autoEscape,
-      classNames: this.classNames,
-      nodeName: node.name,
-      offsetX: positionInfo.pageX - left,
-      offsetY: positionInfo.pageY - top,
-      treeElement: this.treeElement,
-    });
+    this.dragElement = new DragElement(
+      node.name,
+      positionInfo.pageX - left,
+      positionInfo.pageY - top,
+      this.treeElement,
+      this.classNames,
+      this.options.autoEscape,
+    );
 
     this.isDragging = true;
     this.currentItem.element.classList.add(this.classNames.moving);

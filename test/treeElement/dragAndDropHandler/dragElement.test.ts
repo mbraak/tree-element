@@ -6,14 +6,14 @@ describe("DragElement", () => {
   it("creates an element with autoEscape is true", () => {
     const treeElement = document.createElement("div");
 
-    new DragElement({
-      autoEscape: true,
-      classNames: defaultClassNames,
-      nodeName: "abc &amp; def",
-      offsetX: 0,
-      offsetY: 0,
+    new DragElement(
+      "abc &amp; def",
+      0,
+      0,
       treeElement,
-    });
+      defaultClassNames,
+      true,
+    );
 
     expect(treeElement.children).toHaveLength(1);
 
@@ -27,14 +27,14 @@ describe("DragElement", () => {
   it("creates an element with autoEscape is false", () => {
     const treeElement = document.createElement("div");
 
-    new DragElement({
-      autoEscape: false,
-      classNames: defaultClassNames,
-      nodeName: "abc &amp; def",
-      offsetX: 0,
-      offsetY: 0,
+    new DragElement(
+      "abc &amp; def",
+      0,
+      0,
       treeElement,
-    });
+      defaultClassNames,
+      false,
+    );
 
     expect(treeElement.children).toHaveLength(1);
 
