@@ -32,29 +32,29 @@ var TreeElement = (function () {
     commonClassName = `${classPrefix}-common`,
     treeClassName = classPrefix
   }) => ({
-    border: `${classPrefix}-border`,
-    circle: `${classPrefix}-circle`,
-    closed: `${classPrefix}-closed`,
-    common: commonClassName,
-    dnd: `${classPrefix}-dnd`,
-    dragging: `${classPrefix}-dragging`,
-    element: `${classPrefix}-element`,
-    folder: `${classPrefix}-folder`,
-    ghost: `${classPrefix}-ghost`,
-    inside: `${classPrefix}-inside`,
-    line: `${classPrefix}-line`,
-    loading: `${classPrefix}-loading`,
-    moving: `${classPrefix}-moving`,
-    rtl: `${classPrefix}-rtl`,
-    selected: `${classPrefix}-selected`,
-    title: `${classPrefix}-title`,
-    titleButtonLeft: `${classPrefix}-title-button-left`,
-    titleButtonRight: `${classPrefix}-title-button-right`,
-    titleFolder: `${classPrefix}-title-folder`,
-    toggler: `${classPrefix}-toggler`,
-    togglerLeft: `${classPrefix}-toggler-left`,
-    togglerRight: `${classPrefix}-toggler-right`,
-    tree: treeClassName
+    _border: `${classPrefix}-border`,
+    _circle: `${classPrefix}-circle`,
+    _closed: `${classPrefix}-closed`,
+    _common: commonClassName,
+    _dnd: `${classPrefix}-dnd`,
+    _dragging: `${classPrefix}-dragging`,
+    _element: `${classPrefix}-element`,
+    _folder: `${classPrefix}-folder`,
+    _ghost: `${classPrefix}-ghost`,
+    _inside: `${classPrefix}-inside`,
+    _line: `${classPrefix}-line`,
+    _loading: `${classPrefix}-loading`,
+    _moving: `${classPrefix}-moving`,
+    _rtl: `${classPrefix}-rtl`,
+    _selected: `${classPrefix}-selected`,
+    _title: `${classPrefix}-title`,
+    _titleButtonLeft: `${classPrefix}-title-button-left`,
+    _titleButtonRight: `${classPrefix}-title-button-right`,
+    _titleFolder: `${classPrefix}-title-folder`,
+    _toggler: `${classPrefix}-toggler`,
+    _togglerLeft: `${classPrefix}-toggler-left`,
+    _togglerRight: `${classPrefix}-toggler-right`,
+    _tree: treeClassName
   });
 
   class DataLoader {
@@ -77,7 +77,7 @@ var TreeElement = (function () {
     }
     async _loadFromUrl(url, node) {
       let element = node?.element ?? this._treeElement;
-      element.classList.add(this._classNames.loading);
+      element.classList.add(this._classNames._loading);
 
       // Tell screen readers that the children of the folder are loading
       if (node) {
@@ -88,7 +88,7 @@ var TreeElement = (function () {
         node
       });
       let stopLoading = () => {
-        element.classList.remove(this._classNames.loading);
+        element.classList.remove(this._classNames._loading);
         if (node) {
           element.removeAttribute("aria-busy");
         }
@@ -133,14 +133,14 @@ var TreeElement = (function () {
   }
 
   // Get the top position of the HTML element.
-  let getOffsetTop = element => getElementPosition(element).top;
+  let getOffsetTop = element => getElementPosition(element)._top;
 
   // Get the top left position of the HTML element.
   let getElementPosition = element => {
     let rect = element.getBoundingClientRect();
     return {
-      left: rect.x + window.scrollX,
-      top: rect.y + window.scrollY
+      _left: rect.x + window.scrollX,
+      _top: rect.y + window.scrollY
     };
   };
 
@@ -188,7 +188,7 @@ var TreeElement = (function () {
     }
     _createElement(nodeName, autoEscape, classNames) {
       let element = document.createElement("span");
-      element.classList.add(classNames.title, classNames.dragging);
+      element.classList.add(classNames._title, classNames._dragging);
       if (autoEscape) {
         element.textContent = nodeName;
       } else {
@@ -258,9 +258,9 @@ var TreeElement = (function () {
     let lastTop = 0;
     let addHitPosition = (node, position, top) => {
       hitPositions.push({
-        node,
-        position,
-        top
+        _node: node,
+        _position: position,
+        _top: top
       });
       lastTop = top;
     };
@@ -348,12 +348,12 @@ var TreeElement = (function () {
     let areaTop = top;
     for (let i = 0; i < positionCount; i++) {
       let position = positionsInGroup[i];
-      if (position.position) {
+      if (position._position) {
         hitAreas.push({
-          bottom: areaTop + areaHeight,
-          node: position.node,
-          position: position.position,
-          top: areaTop
+          _bottom: areaTop + areaHeight,
+          _node: position._node,
+          _position: position._position,
+          _top: areaTop
         });
       }
       areaTop += areaHeight;
@@ -363,13 +363,13 @@ var TreeElement = (function () {
     if (!hitPositions.length) {
       return [];
     }
-    let previousTop = hitPositions[0].top;
+    let previousTop = hitPositions[0]._top;
     let group = [];
     let hitAreas = [];
     for (let position of hitPositions) {
-      if (position.top !== previousTop && group.length) {
-        generateHitAreasForGroup(hitAreas, group, previousTop, position.top);
-        previousTop = position.top;
+      if (position._top !== previousTop && group.length) {
+        generateHitAreasForGroup(hitAreas, group, previousTop, position._top);
+        previousTop = position._top;
         group = [];
       }
       group.push(position);
@@ -423,7 +423,7 @@ var TreeElement = (function () {
       this._previousGhost = null;
     }
     _mouseCapture(positionInfo) {
-      let element = positionInfo.target;
+      let element = positionInfo._target;
       if (!this._mustCaptureElement(element)) {
         return null;
       }
@@ -441,15 +441,15 @@ var TreeElement = (function () {
       if (!this._currentItem || !this._dragElement) {
         return false;
       }
-      this._dragElement._move(positionInfo.pageX, positionInfo.pageY);
-      let area = this._findHoveredArea(positionInfo.pageX, positionInfo.pageY);
+      this._dragElement._move(positionInfo._pageX, positionInfo._pageY);
+      let area = this._findHoveredArea(positionInfo._pageX, positionInfo._pageY);
       if (area && this._canMoveToArea(area, this._currentItem)) {
         if (this._hoveredArea !== area) {
           this._hoveredArea = area;
 
           // If this is a closed folder, start timer to open it
           if (this._mustOpenFolderTimer(area)) {
-            this._startOpenFolderTimer(area.node);
+            this._startOpenFolderTimer(area._node);
           } else {
             this._stopOpenFolderTimer();
           }
@@ -461,7 +461,7 @@ var TreeElement = (function () {
         this._hoveredArea = area;
       }
       if (!area && this._onDragMove) {
-        this._onDragMove(this._currentItem._node, positionInfo.originalEvent);
+        this._onDragMove(this._currentItem._node, positionInfo._originalEvent);
       }
       return true;
     }
@@ -471,20 +471,20 @@ var TreeElement = (function () {
       }
       this._refresh();
       let {
-        left,
-        top
-      } = getElementPosition(positionInfo.target);
+        _left: left,
+        _top: top
+      } = getElementPosition(positionInfo._target);
       let node = this._currentItem._node;
       this._dragElement = new DragElement({
         _autoEscape: this._autoEscape ?? true,
         _classNames: this._classNames,
         _nodeName: node.name,
-        _offsetX: positionInfo.pageX - left,
-        _offsetY: positionInfo.pageY - top,
+        _offsetX: positionInfo._pageX - left,
+        _offsetY: positionInfo._pageY - top,
         _treeElement: this._treeElement
       });
       this._isDragging = true;
-      this._currentItem._element.classList.add(this._classNames.moving);
+      this._currentItem._element.classList.add(this._classNames._moving);
       return true;
     }
     _mouseStop(positionInfo) {
@@ -495,12 +495,12 @@ var TreeElement = (function () {
       this._removeHitAreas();
       let currentItem = this._currentItem;
       if (this._currentItem) {
-        this._currentItem._element.classList.remove(this._classNames.moving);
+        this._currentItem._element.classList.remove(this._classNames._moving);
         this._currentItem = null;
       }
       this._isDragging = false;
       if (!this._hoveredArea && currentItem && this._onDragStop) {
-        this._onDragStop(currentItem._node, positionInfo.originalEvent);
+        this._onDragStop(currentItem._node, positionInfo._originalEvent);
       }
     }
     _refresh() {
@@ -512,11 +512,11 @@ var TreeElement = (function () {
       this._generateHitAreas(currentNode);
       this._currentItem = this._getNodeElementForNode(currentNode);
       if (this._isDragging) {
-        this._currentItem._element.classList.add(this._classNames.moving);
+        this._currentItem._element.classList.add(this._classNames._moving);
       }
     }
     _canMoveToArea(area, currentItem) {
-      return this._onCanMoveTo ? this._onCanMoveTo(currentItem._node, area.node, area.position) : true;
+      return this._onCanMoveTo ? this._onCanMoveTo(currentItem._node, area._node, area._position) : true;
     }
     _clear() {
       if (!this._dragElement) {
@@ -527,31 +527,31 @@ var TreeElement = (function () {
     }
     _findHoveredArea(x, y) {
       let dimensions = this._getTreeDimensions();
-      if (x < dimensions.left || y < dimensions.top || x > dimensions.right || y > dimensions.bottom) {
+      if (x < dimensions._left || y < dimensions._top || x > dimensions._right || y > dimensions._bottom) {
         return null;
       }
       return binarySearch(this._hitAreas, area => {
-        if (y < area.top) {
+        if (y < area._top) {
           return 1;
         }
-        return y > area.bottom ? -1 : 0;
+        return y > area._bottom ? -1 : 0;
       });
     }
     _generateHitAreas(currentNode) {
       let tree = this._getTree();
-      this._hitAreas = tree ? generateHitAreas(tree, currentNode, this._getTreeDimensions().bottom) : [];
+      this._hitAreas = tree ? generateHitAreas(tree, currentNode, this._getTreeDimensions()._bottom) : [];
     }
     _getTreeDimensions() {
       // Return the dimensions of the tree. Add a margin to the bottom to allow
       // to drag-and-drop after the last element.
       let treePosition = getElementPosition(this._treeElement);
-      let left = treePosition.left + this._getScrollLeft();
-      let top = treePosition.top;
+      let left = treePosition._left + this._getScrollLeft();
+      let top = treePosition._top;
       return {
-        bottom: top + this._treeElement.clientHeight + 16,
-        left,
-        right: left + this._treeElement.clientWidth,
-        top
+        _bottom: top + this._treeElement.clientHeight + 16,
+        _left: left,
+        _right: left + this._treeElement.clientWidth,
+        _top: top
       };
     }
 
@@ -559,15 +559,15 @@ var TreeElement = (function () {
     Move the dragged node to the selected position in the tree.
     */
     _moveItem(positionInfo) {
-      if (!(this._currentItem && this._hoveredArea?.position && this._canMoveToArea(this._hoveredArea, this._currentItem))) {
+      if (!(this._currentItem && this._hoveredArea?._position && this._canMoveToArea(this._hoveredArea, this._currentItem))) {
         return;
       }
       let movedNode = this._currentItem._node;
-      let targetNode = this._hoveredArea.node;
-      let position = this._hoveredArea.position;
+      let targetNode = this._hoveredArea._node;
+      let position = this._hoveredArea._position;
       let previousParent = movedNode.parent;
       if (position === "inside") {
-        this._hoveredArea.node.is_open = true;
+        this._hoveredArea._node.is_open = true;
       }
       let doMove = () => {
         let tree = this._getTree();
@@ -582,7 +582,7 @@ var TreeElement = (function () {
         moveInfo: {
           doMove,
           movedNode,
-          originalEvent: positionInfo.originalEvent,
+          originalEvent: positionInfo._originalEvent,
           position,
           previousParent,
           targetNode
@@ -595,12 +595,12 @@ var TreeElement = (function () {
       return !["INPUT", "SELECT", "TEXTAREA"].includes(element.nodeName);
     }
     _mustOpenFolderTimer(area) {
-      let node = area.node;
-      return node.isFolder() && !node.is_open && area.position === "inside";
+      let node = area._node;
+      return node.isFolder() && !node.is_open && area._position === "inside";
     }
     _removeDropHint() {
       if (this._previousGhost) {
-        this._previousGhost.remove();
+        this._previousGhost._remove();
       }
     }
     _removeHitAreas() {
@@ -638,8 +638,8 @@ var TreeElement = (function () {
       this._removeDropHint();
 
       // add new drop hint
-      let nodeElement = this._getNodeElementForNode(this._hoveredArea.node);
-      this._previousGhost = nodeElement._addDropHint(this._hoveredArea.position);
+      let nodeElement = this._getNodeElementForNode(this._hoveredArea._node);
+      this._previousGhost = nodeElement._addDropHint(this._hoveredArea._position);
     }
   }
 
@@ -652,15 +652,15 @@ var TreeElement = (function () {
    */
 
   let setTogglerOpenState = (toggler, isOpen, classNames, icons) => {
-    toggler.classList.toggle(classNames.closed, !isOpen);
+    toggler.classList.toggle(classNames._closed, !isOpen);
     toggler.replaceChildren();
-    let iconElement = isOpen ? icons.opened : icons.closed;
+    let iconElement = isOpen ? icons._opened : icons._closed;
     if (iconElement) {
       toggler.append(iconElement.cloneNode(true));
     }
   };
   let setFolderLiOpenState = (li, isOpen, classNames) => {
-    li.classList.toggle(classNames.closed, !isOpen);
+    li.classList.toggle(classNames._closed, !isOpen);
     li.setAttribute("aria-expanded", getBoolString(isOpen));
   };
 
@@ -711,8 +711,8 @@ var TreeElement = (function () {
       this._showEmptyFolder = showEmptyFolder;
       this._tabIndex = tabIndex;
       this._icons = {
-        closed: this._createButtonElement(closedIcon),
-        opened: this._createButtonElement(openedIcon)
+        _closed: this._createButtonElement(closedIcon),
+        _opened: this._createButtonElement(openedIcon)
       };
       let templates = this._createTemplates();
       this._closedFolderTemplate = templates.closedFolderTemplate;
@@ -760,8 +760,8 @@ var TreeElement = (function () {
     _setDragAndDrop(dragAndDrop) {
       this._dragAndDrop = dragAndDrop;
       this._updateTemplates();
-      for (let ul of this._htmlElement.querySelectorAll(`ul.${this._classNames.common}`)) {
-        ul.classList.toggle(this._classNames.dnd, dragAndDrop);
+      for (let ul of this._htmlElement.querySelectorAll(`ul.${this._classNames._common}`)) {
+        ul.classList.toggle(this._classNames._dnd, dragAndDrop);
       }
     }
 
@@ -825,7 +825,7 @@ var TreeElement = (function () {
       let template = node.is_open ? this._openedFolderTemplate : this._closedFolderTemplate;
       let li = template.cloneNode(true);
       if (isSelected) {
-        li.classList.add(this._classNames.selected);
+        li.classList.add(this._classNames._selected);
       }
 
       // li > div > [toggler], title span, [toggler]
@@ -833,7 +833,7 @@ var TreeElement = (function () {
       let titleSpan = div.childNodes[this._buttonLeft ? 1 : 0];
       this._fillNode(li, titleSpan, node.name, isSelected, level);
       if (node.is_loading) {
-        li.classList.add(this._classNames.loading);
+        li.classList.add(this._classNames._loading);
         li.setAttribute("aria-busy", "true");
       }
       return li;
@@ -845,7 +845,7 @@ var TreeElement = (function () {
      * state, so there is a template for each.
      */
     _createFolderTemplate(isOpen) {
-      let li = this._createLiTemplate(`${this._classNames.common} ${this._classNames.folder}`);
+      let li = this._createLiTemplate(`${this._classNames._common} ${this._classNames._folder}`);
       setFolderLiOpenState(li, isOpen, this._classNames);
       let div = li.firstChild;
 
@@ -901,7 +901,7 @@ var TreeElement = (function () {
         li.setAttribute("tabindex", "-1");
       }
       let div = document.createElement("div");
-      div.className = `${this._classNames.element} ${this._classNames.common}`;
+      div.className = `${this._classNames._element} ${this._classNames._common}`;
       div.setAttribute("role", "none");
       li.append(div);
       return li;
@@ -909,7 +909,7 @@ var TreeElement = (function () {
     _createNodeLi(node, level, isSelected) {
       let li = this._nodeTemplate.cloneNode(true);
       if (isSelected) {
-        li.classList.add(this._classNames.selected);
+        li.classList.add(this._classNames._selected);
       }
 
       // li > div > title span
@@ -923,7 +923,7 @@ var TreeElement = (function () {
     Template for a <li> without children: li > div > title span
     */
     _createNodeTemplate() {
-      let li = this._createLiTemplate(this._classNames.common);
+      let li = this._createLiTemplate(this._classNames._common);
       let div = li.firstChild;
       div.append(this._createTitleSpanTemplate(false));
       return li;
@@ -939,11 +939,11 @@ var TreeElement = (function () {
     }
     _createTitleSpanTemplate(isFolder) {
       let titleSpan = document.createElement("span");
-      let classes = `${this._classNames.title} ${this._classNames.common}`;
+      let classes = `${this._classNames._title} ${this._classNames._common}`;
       if (isFolder) {
-        classes += ` ${this._classNames.titleFolder}`;
+        classes += ` ${this._classNames._titleFolder}`;
       }
-      classes += ` ${this._buttonLeft ? this._classNames.titleButtonLeft : this._classNames.titleButtonRight}`;
+      classes += ` ${this._buttonLeft ? this._classNames._titleButtonLeft : this._classNames._titleButtonRight}`;
       titleSpan.className = classes;
       return titleSpan;
     }
@@ -951,20 +951,20 @@ var TreeElement = (function () {
       let classString;
       let role;
       if (isRootNode) {
-        classString = this._classNames.tree;
+        classString = this._classNames._tree;
         role = "tree";
         if (this._rtl) {
-          classString += ` ${this._classNames.rtl}`;
+          classString += ` ${this._classNames._rtl}`;
         }
       } else {
         classString = "";
         role = "group";
       }
       if (this._dragAndDrop) {
-        classString += ` ${this._classNames.dnd}`;
+        classString += ` ${this._classNames._dnd}`;
       }
       let ul = document.createElement("ul");
-      ul.className = `${this._classNames.common} ${classString}`;
+      ul.className = `${this._classNames._common} ${classString}`;
       ul.setAttribute("role", role);
       if (isRootNode) {
         if (this._ariaLabel !== undefined) {
@@ -1006,11 +1006,11 @@ var TreeElement = (function () {
       li.setAttribute("aria-label", titleSpan.textContent);
     }
     _getButtonClasses() {
-      let classes = [this._classNames.toggler, this._classNames.common];
+      let classes = [this._classNames._toggler, this._classNames._common];
       if (this._buttonLeft) {
-        classes.push(this._classNames.togglerLeft);
+        classes.push(this._classNames._togglerLeft);
       } else {
-        classes.push(this._classNames.togglerRight);
+        classes.push(this._classNames._togglerRight);
       }
       return classes.join(" ");
     }
@@ -1239,16 +1239,16 @@ var TreeElement = (function () {
   }
 
   let getPositionInfoFromMouseEvent = e => ({
-    originalEvent: e,
-    pageX: e.pageX,
-    pageY: e.pageY,
-    target: e.target
+    _originalEvent: e,
+    _pageX: e.pageX,
+    _pageY: e.pageY,
+    _target: e.target
   });
   let getPositionInfoFromTouch = (touch, e) => ({
-    originalEvent: e,
-    pageX: touch.pageX,
-    pageY: touch.pageY,
-    target: touch.target
+    _originalEvent: e,
+    _pageX: touch.pageX,
+    _pageY: touch.pageY,
+    _target: touch.target
   });
 
   class MouseHandler {
@@ -1305,23 +1305,23 @@ var TreeElement = (function () {
       this._removeMouseMoveEventListeners();
     }
     _getClickTarget(element) {
-      let button = element.closest(`.${this._classNames.toggler}`);
+      let button = element.closest(`.${this._classNames._toggler}`);
       if (button) {
         let node = this._getNode(button);
         if (node) {
           return {
-            node,
-            type: "button"
+            _node: node,
+            _type: "button"
           };
         }
       } else {
-        let treeElement = element.closest(`.${this._classNames.element}`);
+        let treeElement = element.closest(`.${this._classNames._element}`);
         if (treeElement) {
           let node = this._getNode(treeElement);
           if (node) {
             return {
-              node,
-              type: "label"
+              _node: node,
+              _type: "label"
             };
           }
         }
@@ -1336,10 +1336,10 @@ var TreeElement = (function () {
       if (!clickTarget) {
         return;
       }
-      switch (clickTarget.type) {
+      switch (clickTarget._type) {
         case "button":
           {
-            void this._onClickButton(clickTarget.node);
+            void this._onClickButton(clickTarget._node);
             e.preventDefault();
             e.stopPropagation();
             break;
@@ -1347,10 +1347,10 @@ var TreeElement = (function () {
         case "label":
           {
             if (this._triggerEvent("tree.click", {
-              node: clickTarget.node,
+              node: clickTarget._node,
               originalEvent: e
             })) {
-              this._onClickTitle(clickTarget.node);
+              this._onClickTitle(clickTarget._node);
             }
             break;
           }
@@ -1360,7 +1360,7 @@ var TreeElement = (function () {
       if (!e.target) {
         return;
       }
-      let div = e.target.closest(`ul.${this._classNames.tree} .${this._classNames.element}`);
+      let div = e.target.closest(`ul.${this._classNames._tree} .${this._classNames._element}`);
       if (!div) {
         return;
       }
@@ -1380,9 +1380,9 @@ var TreeElement = (function () {
         return;
       }
       let clickTarget = this._getClickTarget(e.target);
-      if (clickTarget?.type === "label") {
+      if (clickTarget?._type === "label") {
         this._triggerEvent("tree.dblclick", {
-          node: clickTarget.node,
+          node: clickTarget._node,
           originalEvent: e
         });
       }
@@ -1518,13 +1518,6 @@ var TreeElement = (function () {
   }
 
   let isNodeRecordWithChildren = data => typeof data === "object" && "children" in data && Array.isArray(data.children);
-
-  /*
-  A node reads and writes the private members of other nodes (node.setParent),
-  so the `_` prefix that the build adds cannot be limited to `this.`:
-
-  prefix-private-members: all
-  */
 
   /**
    * @groupDescription Properties
@@ -1674,7 +1667,7 @@ var TreeElement = (function () {
     /**
     @hidden
     */
-    addNodeToIndex(node) {
+    _addNodeToIndex(node) {
       if (node.id != null) {
         this.idMapping?.set(node.id, node);
       }
@@ -2012,7 +2005,7 @@ var TreeElement = (function () {
      *
      * @hidden
      */
-    initFromData(data) {
+    _initFromData(data) {
       let addNode = nodeData => {
         this.setData(nodeData);
         if (isNodeRecordWithChildren(nodeData) && nodeData.children.length) {
@@ -2022,7 +2015,7 @@ var TreeElement = (function () {
       let addChildren = childrenData => {
         for (let child of childrenData) {
           let node = this._createNode();
-          node.initFromData(child);
+          node._initFromData(child);
           this.addChild(node);
         }
       };
@@ -2181,7 +2174,7 @@ var TreeElement = (function () {
      */
     removeChildren() {
       this.iterate(child => {
-        this.tree?.removeNodeFromIndex(child);
+        this.tree?._removeNodeFromIndex(child);
         return true;
       });
       this.children = [];
@@ -2190,7 +2183,7 @@ var TreeElement = (function () {
     /**
     @hidden
     */
-    removeNodeFromIndex(node) {
+    _removeNodeFromIndex(node) {
       if (node.id != null) {
         this.idMapping?.delete(node.id);
       }
@@ -2233,7 +2226,7 @@ var TreeElement = (function () {
     }
     _doRemoveChild(node) {
       this.children.splice(this.getChildIndex(node), 1);
-      this.tree?.removeNodeFromIndex(node);
+      this.tree?._removeNodeFromIndex(node);
     }
     _getNodeClass() {
       return this.nodeClass ?? this.tree?.nodeClass ?? Node;
@@ -2248,13 +2241,13 @@ var TreeElement = (function () {
     _setParent(parent) {
       this.parent = parent;
       this.tree = parent.tree;
-      this.tree?.addNodeToIndex(this);
+      this.tree?._addNodeToIndex(this);
     }
   }
 
   class BorderDropHint {
     constructor(element, scrollLeft, classNames) {
-      let div = element.querySelector(`:scope > .${classNames.element}`);
+      let div = element.querySelector(`:scope > .${classNames._element}`);
       if (!div) {
         this._hint = undefined;
         return;
@@ -2262,13 +2255,13 @@ var TreeElement = (function () {
       let width = Math.max(element.offsetWidth + scrollLeft - 4, 0);
       let height = Math.max(element.clientHeight - 4, 0);
       let hint = document.createElement("span");
-      hint.className = classNames.border;
+      hint.className = classNames._border;
       hint.style.width = `${width}px`;
       hint.style.height = `${height}px`;
       this._hint = hint;
       div.append(this._hint);
     }
-    remove() {
+    _remove() {
       this._hint?.remove();
     }
   }
@@ -2300,15 +2293,15 @@ var TreeElement = (function () {
           }
       }
     }
-    remove() {
+    _remove() {
       this._ghost.remove();
     }
     _createGhostElement() {
       let {
-        circle,
-        common,
-        ghost: ghostClass,
-        line
+        _circle: circle,
+        _common: common,
+        _ghost: ghostClass,
+        _line: line
       } = this._classNames;
       let ghost = document.createElement("li");
       ghost.className = `${common} ${ghostClass}`;
@@ -2328,7 +2321,7 @@ var TreeElement = (function () {
     }
     _moveInside() {
       this._element.after(this._ghost);
-      this._ghost.classList.add(this._classNames.inside);
+      this._ghost.classList.add(this._classNames._inside);
     }
     _moveInsideOpenFolder() {
       let childElement = this._node.children[0]?.element;
@@ -2364,7 +2357,7 @@ var TreeElement = (function () {
       if (!this._isRendered()) {
         return;
       }
-      this._element.classList.remove(this._classNames.selected);
+      this._element.classList.remove(this._classNames._selected);
 
       // Only a multiselect tree marks the nodes that are not selected
       if (this._multiSelect) {
@@ -2383,7 +2376,7 @@ var TreeElement = (function () {
       if (!this._isRendered()) {
         return;
       }
-      this._element.classList.add(this._classNames.selected);
+      this._element.classList.add(this._classNames._selected);
       this._element.setAttribute("aria-selected", "true");
       let tabIndex = this._tabIndex;
 
@@ -2452,28 +2445,12 @@ var TreeElement = (function () {
   };
 
   class FolderElement extends NodeElement {
-    constructor({
-      _classNames: classNames,
-      _getScrollLeft: getScrollLeft,
-      _icons: icons,
-      _multiSelect: multiSelect,
-      _node: node,
-      _renderChildren: renderChildren,
-      _tabIndex: tabIndex,
-      _treeElement: treeElement,
-      _triggerEvent: triggerEvent
-    }) {
-      super({
-        _classNames: classNames,
-        _getScrollLeft: getScrollLeft,
-        _multiSelect: multiSelect,
-        _node: node,
-        _tabIndex: tabIndex,
-        _treeElement: treeElement
-      });
-      this._icons = icons;
-      this._renderChildren = renderChildren;
-      this._triggerEvent = triggerEvent;
+    constructor(params) {
+      // NodeElement takes its own keys from the same object.
+      super(params);
+      this._icons = params._icons;
+      this._renderChildren = params._renderChildren;
+      this._triggerEvent = params._triggerEvent;
     }
     async _close(slide, animationSpeed) {
       if (!this._node.is_open) {
@@ -2513,7 +2490,7 @@ var TreeElement = (function () {
       return !this._node.is_open && position === "inside";
     }
     _getButton() {
-      return this._element.querySelector(`:scope > .${this._classNames.element} > .${this._classNames.toggler}`);
+      return this._element.querySelector(`:scope > .${this._classNames._element} > .${this._classNames._toggler}`);
     }
     _setButtonState(isOpen) {
       setTogglerOpenState(this._getButton(), isOpen, this._classNames, this._icons);
@@ -2810,8 +2787,8 @@ var TreeElement = (function () {
     _getNewHorizontalScrollDirection(pageX) {
       let scrollParentOffset = getElementPosition(this._container);
       let containerWidth = this._container.getBoundingClientRect().width;
-      let rightEdge = scrollParentOffset.left + containerWidth;
-      let leftEdge = scrollParentOffset.left;
+      let rightEdge = scrollParentOffset._left + containerWidth;
+      let leftEdge = scrollParentOffset._left;
       let isNearRightEdge = pageX > rightEdge - 20;
       if (isNearRightEdge) {
         return "right";
@@ -2950,10 +2927,10 @@ var TreeElement = (function () {
       this._getScrollParent()._stopScrolling();
     }
     _checkHorizontalScrolling(positionInfo) {
-      this._getScrollParent()._checkHorizontalScrolling(positionInfo.pageX);
+      this._getScrollParent()._checkHorizontalScrolling(positionInfo._pageX);
     }
     _checkVerticalScrolling(positionInfo) {
-      this._getScrollParent()._checkVerticalScrolling(positionInfo.pageY);
+      this._getScrollParent()._checkVerticalScrolling(positionInfo._pageY);
     }
     _getScrollParent() {
       this._scrollParent ??= createScrollParent(this._treeElement, this._refreshHitAreas);
@@ -3581,7 +3558,7 @@ var TreeElement = (function () {
      * @group Finding nodes
      */
     getNode(element) {
-      let liElement = element.closest(`li.${this._classNames.common}`);
+      let liElement = element.closest(`li.${this._classNames._common}`);
       return liElement ? this._nodeMap.get(liElement) ?? null : null;
     }
 
@@ -4015,11 +3992,11 @@ var TreeElement = (function () {
     updateNode(node, data) {
       let idIsChanged = typeof data === "object" && data.id != null && data.id !== node.id;
       if (idIsChanged) {
-        this._tree.removeNodeFromIndex(node);
+        this._tree._removeNodeFromIndex(node);
       }
       node.setData(data);
       if (idIsChanged) {
-        this._tree.addNodeToIndex(node);
+        this._tree._addNodeToIndex(node);
       }
       if (typeof data === "object" && data.children && Array.isArray(data.children)) {
         node.removeChildren();
