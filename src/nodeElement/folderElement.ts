@@ -21,29 +21,13 @@ class FolderElement extends NodeElement {
   private renderChildren: RenderChildren;
   private triggerEvent: TriggerEvent;
 
-  constructor({
-    classNames,
-    getScrollLeft,
-    icons,
-    multiSelect,
-    node,
-    renderChildren,
-    tabIndex,
-    treeElement,
-    triggerEvent,
-  }: FolderElementParams) {
-    super({
-      classNames,
-      getScrollLeft,
-      multiSelect,
-      node,
-      tabIndex,
-      treeElement,
-    });
+  constructor(params: FolderElementParams) {
+    // NodeElement takes its own keys from the same object.
+    super(params);
 
-    this.icons = icons;
-    this.renderChildren = renderChildren;
-    this.triggerEvent = triggerEvent;
+    this.icons = params.icons;
+    this.renderChildren = params.renderChildren;
+    this.triggerEvent = params.triggerEvent;
   }
 
   public async close(

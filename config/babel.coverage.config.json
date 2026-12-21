@@ -1,8 +1,5 @@
 {
-  "presets": [
-    "@babel/preset-typescript",
-    "@babel/preset-env"
-  ],
+  "presets": ["@babel/preset-typescript", "@babel/preset-env"],
   "plugins": [
     [
       "babel-plugin-prefix-private-members",
@@ -11,16 +8,14 @@
           "treeElement/": "./src/"
         },
         "prefixParameterKeys": true,
-        "prefixPublicMembers": true,
-        "excludeClasses": [
-          "Node",
-          "TreeElement"
-        ]
+        "entry": "src/index.ts"
       }
     ],
     [
       "./babelPluginMinifySyntax.mjs",
-      { "excludeClasses": ["Node", "TreeElement"] }
+      {
+        "excludeClasses": ["Node", "TreeElement"]
+      }
     ],
     "istanbul"
   ],

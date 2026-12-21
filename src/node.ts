@@ -1,10 +1,3 @@
-/*
-A node reads and writes the private members of other nodes (node.setParent),
-so the `_` prefix that the build adds cannot be limited to `this.`:
-
-prefix-private-members: all
-*/
-
 import { isNodeRecordWithChildren } from "./nodeUtils";
 
 export type NodeData = NodeRecord | string;
