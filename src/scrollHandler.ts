@@ -3,17 +3,12 @@ import type { ScrollParent } from "./scrollHandler/scrollParent";
 
 import createScrollParent from "./scrollHandler/createScrollParent";
 
-interface ScrollHandlerParams {
-  refreshHitAreas: () => void;
-  treeElement: HTMLElement;
-}
-
 export default class ScrollHandler {
   private refreshHitAreas: () => void;
   private scrollParent?: ScrollParent;
   private treeElement: HTMLElement;
 
-  constructor({ refreshHitAreas, treeElement }: ScrollHandlerParams) {
+  constructor(treeElement: HTMLElement, refreshHitAreas: () => void) {
     this.refreshHitAreas = refreshHitAreas;
     this.scrollParent = undefined;
     this.treeElement = treeElement;

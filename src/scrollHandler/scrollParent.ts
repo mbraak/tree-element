@@ -1,11 +1,6 @@
 export type HorizontalScrollDirection = "left" | "right";
 export type VerticalScrollDirection = "bottom" | "top";
 
-interface ConstructorParams {
-  container: HTMLElement;
-  refreshHitAreas: () => void;
-}
-
 export abstract class ScrollParent {
   protected container: HTMLElement;
   protected horizontalScrollDirection?: HorizontalScrollDirection;
@@ -15,7 +10,7 @@ export abstract class ScrollParent {
   protected verticalScrollDirection?: VerticalScrollDirection;
   protected verticalScrollTimeout?: number;
 
-  constructor({ container, refreshHitAreas }: ConstructorParams) {
+  constructor(container: HTMLElement, refreshHitAreas: () => void) {
     this.container = container;
     this.refreshHitAreas = refreshHitAreas;
   }

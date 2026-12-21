@@ -6,49 +6,50 @@ import type { Node, Position } from "../node";
 import BorderDropHint from "./borderDropHint";
 import GhostDropHint from "./ghostDropHint";
 
-export interface NodeElementParams {
-  classNames: ClassNames;
-  getScrollLeft: GetScrollLeft;
+// The options the node element reads: TreeElement passes its options object.
+export interface NodeElementOptions {
   /* With multiSelect the focus moves independently of the selection, so
    * selecting doesn't change the tabindex or the focus.
    */
   multiSelect?: boolean;
-  node: Node;
   tabIndex?: number;
-  treeElement: HTMLElement;
+}
+
+// What the node element calls on the scroll handler.
+export interface NodeElementScroll {
+  getScrollLeft: GetScrollLeft;
 }
 
 class NodeElement {
   public element: HTMLElement;
   public node: Node;
   protected classNames: ClassNames;
-  private getScrollLeft: GetScrollLeft;
-  private multiSelect: boolean;
-  private tabIndex?: number;
-  private treeElement: HTMLElement;
+  private options: NodeElementOptions;
+  private scroll: NodeElementScroll;
 
-  constructor({
-    classNames,
-    getScrollLeft,
-    multiSelect = false,
-    node,
-    tabIndex,
-    treeElement,
-  }: NodeElementParams) {
+  constructor(
+    node: Node,
+    treeElement: HTMLElement,
+    classNames: ClassNames,
+    scroll: NodeElementScroll,
+    options: NodeElementOptions,
+  ) {
     this.classNames = classNames;
-    this.getScrollLeft = getScrollLeft;
-    this.multiSelect = multiSelect;
     this.node = node;
-    this.tabIndex = tabIndex;
-    this.treeElement = treeElement;
+    this.options = options;
+    this.scroll = scroll;
 
     // The root node has no element of its own; it uses the tree element.
-    this.element = node.element ?? this.treeElement;
+    this.element = node.element ?? treeElement;
   }
 
   public addDropHint(position: Position): DropHint {
     return this.mustShowBorderDropHint(position)
-      ? new BorderDropHint(this.element, this.getScrollLeft(), this.classNames)
+      ? new BorderDropHint(
+          this.element,
+          this.scroll.getScrollLeft(),
+          this.classNames,
+        )
       : new GhostDropHint(this.node, this.element, position, this.classNames);
   }
 
@@ -60,7 +61,7 @@ class NodeElement {
     this.element.classList.remove(this.classNames.selected);
 
     // Only a multiselect tree marks the nodes that are not selected
-    if (this.multiSelect) {
+    if (this.options.multiSelect) {
       this.element.setAttribute("aria-selected", "false");
       return;
     }
@@ -68,7 +69,7 @@ class NodeElement {
     this.element.removeAttribute("aria-selected");
 
     // Check for null or undefined
-    if (this.tabIndex != null) {
+    if (this.options.tabIndex != null) {
       this.element.setAttribute("tabindex", "-1");
     }
 
@@ -83,10 +84,10 @@ class NodeElement {
     this.element.classList.add(this.classNames.selected);
     this.element.setAttribute("aria-selected", "true");
 
-    const tabIndex = this.tabIndex;
+    const tabIndex = this.options.tabIndex;
 
     // Check for null or undefined
-    if (tabIndex != null && !this.multiSelect) {
+    if (tabIndex != null && !this.options.multiSelect) {
       this.element.setAttribute("tabindex", String(tabIndex));
     }
 

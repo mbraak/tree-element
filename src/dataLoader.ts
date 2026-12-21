@@ -1,38 +1,36 @@
 import type { ClassNames } from "./classNames";
 import type { LoadData, TriggerEvent } from "./methodTypes";
 import type { Node, NodeData } from "./node";
-import type { DataFilter } from "./options";
+import type { TreeElementOptions } from "./options";
 import type RequestUrl from "./requestUrl";
 
-interface DataLoaderParams {
-  classNames: ClassNames;
-  dataFilter?: DataFilter;
+// The options the loader reads: TreeElement passes its options object.
+export type DataLoaderOptions = Pick<TreeElementOptions, "dataFilter">;
+
+// What the loader calls on the tree. TreeElement passes itself.
+export interface DataLoaderTree {
   loadData: LoadData;
-  treeElement: HTMLElement;
   triggerEvent: TriggerEvent;
 }
 
 export default class DataLoader {
   private abortController: AbortController;
   private classNames: ClassNames;
-  private dataFilter?: DataFilter;
-  private loadData: LoadData;
+  private options: DataLoaderOptions;
+  private tree: DataLoaderTree;
   private treeElement: HTMLElement;
-  private triggerEvent: TriggerEvent;
 
-  constructor({
-    classNames,
-    dataFilter,
-    loadData,
-    treeElement,
-    triggerEvent,
-  }: DataLoaderParams) {
+  constructor(
+    tree: DataLoaderTree,
+    treeElement: HTMLElement,
+    classNames: ClassNames,
+    options: DataLoaderOptions,
+  ) {
     this.abortController = new AbortController();
     this.classNames = classNames;
-    this.dataFilter = dataFilter;
-    this.loadData = loadData;
+    this.options = options;
+    this.tree = tree;
     this.treeElement = treeElement;
-    this.triggerEvent = triggerEvent;
   }
 
   public deinit(): void {
@@ -48,7 +46,7 @@ export default class DataLoader {
       element.setAttribute("aria-busy", "true");
     }
 
-    this.triggerEvent("tree.loading_data", {
+    this.tree.triggerEvent("tree.loading_data", {
       element,
       node,
     });
@@ -58,7 +56,7 @@ export default class DataLoader {
       if (node) {
         element.removeAttribute("aria-busy");
       }
-      this.triggerEvent("tree.loaded_data", {
+      this.tree.triggerEvent("tree.loaded_data", {
         element,
         node,
       });
@@ -69,11 +67,13 @@ export default class DataLoader {
         const data = (await response.json()) as NodeData[];
 
         stopLoading();
-        this.loadData(this.dataFilter ? this.dataFilter(data) : data, node);
+        const { dataFilter } = this.options;
+
+        this.tree.loadData(dataFilter ? dataFilter(data) : data, node);
       } else {
         stopLoading();
 
-        this.triggerEvent("tree.load_failed", { response });
+        this.tree.triggerEvent("tree.load_failed", { response });
       }
     };
 
@@ -94,7 +94,7 @@ export default class DataLoader {
         }
 
         stopLoading();
-        this.triggerEvent("tree.load_failed", { error });
+        this.tree.triggerEvent("tree.load_failed", { error });
       });
   }
 }

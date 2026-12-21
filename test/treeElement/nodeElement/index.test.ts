@@ -25,28 +25,27 @@ const createNodeElement = ({
 
   const setNodeElement = vi.fn();
 
-  const renderer = new ElementsRenderer({
-    autoEscape: true,
-    buttonLeft: false,
-    classNames: defaultClassNames,
-    dragAndDrop: false,
-    getTree: () => tree,
-    htmlElement: treeElement,
-    isNodeSelected: () => false,
-    multiSelect,
-    setNodeElement,
-    showEmptyFolder: false,
-  });
+  const renderer = new ElementsRenderer(
+    { getTree: () => tree, isNodeSelected: () => false, setNodeElement },
+    treeElement,
+    defaultClassNames,
+    {
+      autoEscape: true,
+      buttonLeft: false,
+      dragAndDrop: false,
+      multiSelect,
+      showEmptyFolder: false,
+    },
+  );
   renderer.renderFromRoot();
 
-  const nodeElement = new NodeElement({
-    classNames: defaultClassNames,
-    getScrollLeft: () => 0,
-    multiSelect,
+  const nodeElement = new NodeElement(
     node,
-    tabIndex,
     treeElement,
-  });
+    defaultClassNames,
+    { getScrollLeft: () => 0 },
+    { multiSelect, tabIndex },
+  );
 
   return { node, nodeElement };
 };
@@ -68,12 +67,13 @@ describe("init", () => {
 
     const getScrollLeft = () => 0;
 
-    const nodeElement = new NodeElement({
-      classNames: defaultClassNames,
-      getScrollLeft,
+    const nodeElement = new NodeElement(
       node,
       treeElement,
-    });
+      defaultClassNames,
+      { getScrollLeft },
+      {},
+    );
 
     expect(nodeElement.element).toStrictEqual(element);
   });
@@ -85,12 +85,13 @@ describe("init", () => {
     const node = new Node();
     const getScrollLeft = () => 0;
 
-    const nodeElement = new NodeElement({
-      classNames: defaultClassNames,
-      getScrollLeft,
+    const nodeElement = new NodeElement(
       node,
       treeElement,
-    });
+      defaultClassNames,
+      { getScrollLeft },
+      {},
+    );
 
     expect(nodeElement.element).toStrictEqual(treeElement);
   });
@@ -101,12 +102,13 @@ describe("init", () => {
 
     const node = new Node();
 
-    const nodeElement = new NodeElement({
-      classNames: defaultClassNames,
-      getScrollLeft: () => 0,
+    const nodeElement = new NodeElement(
       node,
       treeElement,
-    });
+      defaultClassNames,
+      { getScrollLeft: () => 0 },
+      {},
+    );
 
     expect(nodeElement.node).toBe(node);
   });
@@ -275,13 +277,13 @@ describe("a NodeElement without the multiSelect parameter", () => {
     const element = document.createElement("li");
     node.element = element;
 
-    const nodeElement = new NodeElement({
-      classNames: defaultClassNames,
-      getScrollLeft: () => 0,
+    const nodeElement = new NodeElement(
       node,
-      tabIndex: 0,
-      treeElement: document.createElement("ul"),
-    });
+      document.createElement("ul"),
+      defaultClassNames,
+      { getScrollLeft: () => 0 },
+      { tabIndex: 0 },
+    );
     nodeElement.select(false);
 
     expect(element).toHaveAttribute("tabindex", "0");
@@ -295,13 +297,13 @@ describe("a node that is not rendered", () => {
     const treeElement = document.createElement("ul");
     treeElement.setAttribute("tabindex", "0");
 
-    const nodeElement = new NodeElement({
-      classNames: defaultClassNames,
-      getScrollLeft: () => 0,
-      node: new Node({ id: 1, name: "node1" }),
-      tabIndex: 0,
+    const nodeElement = new NodeElement(
+      new Node({ id: 1, name: "node1" }),
       treeElement,
-    });
+      defaultClassNames,
+      { getScrollLeft: () => 0 },
+      { tabIndex: 0 },
+    );
 
     return { nodeElement, treeElement };
   };

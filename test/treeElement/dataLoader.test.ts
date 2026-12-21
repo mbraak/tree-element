@@ -49,13 +49,12 @@ describe("loadFromUrl", () => {
     const treeElement = document.createElement("div");
     const triggerEvent = vi.fn<TriggerEvent>();
 
-    const dataLoader = new DataLoader({
-      classNames: defaultClassNames,
-      dataFilter,
-      loadData,
+    const dataLoader = new DataLoader(
+      { loadData, triggerEvent },
       treeElement,
-      triggerEvent,
-    });
+      defaultClassNames,
+      { dataFilter },
+    );
 
     return { dataLoader, loadData, treeElement, triggerEvent };
   };

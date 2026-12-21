@@ -2,15 +2,33 @@ import type { ClassNames } from "./classNames";
 import type { TriggerEvent } from "./methodTypes";
 import type { PositionInfo } from "./mouseUtils";
 import type { Node } from "./node";
+import type { TreeElementOptions } from "./options";
 
 import {
   getPositionInfoFromMouseEvent,
   getPositionInfoFromTouch,
 } from "./mouseUtils";
 
-export type GetMouseDelay = () => number;
 export type GetNode = (element: HTMLElement) => Node | null;
 export type MouseCapture = (positionInfo: PositionInfo) => boolean | null;
+// The options the handler reads: TreeElement passes its options object.
+export type MouseHandlerOptions = Pick<
+  TreeElementOptions,
+  "startDndDelay" | "useContextMenu"
+>;
+
+// What the handler calls on the tree. TreeElement passes itself.
+export interface MouseHandlerTree {
+  clickTitle: (node: Node) => void;
+  getNode: GetNode;
+  mouseCapture: MouseCapture;
+  mouseDrag: (positionInfo: PositionInfo) => void;
+  mouseStart: MouseStart;
+  mouseStop: (positionInfo: PositionInfo) => void;
+  toggle: (node: Node) => Promise<void>;
+  triggerEvent: TriggerEvent;
+}
+
 export type MouseStart = (positionInfo: PositionInfo) => boolean;
 
 interface ClickTarget {
@@ -18,26 +36,9 @@ interface ClickTarget {
   type: "button" | "label";
 }
 
-interface MouseHandlerParams {
-  classNames: ClassNames;
-  element: HTMLElement;
-  getMouseDelay: () => number;
-  getNode: GetNode;
-  onClickButton: (node: Node) => Promise<void>;
-  onClickTitle: (node: Node) => void;
-  onMouseCapture: MouseCapture;
-  onMouseDrag: (positionInfo: PositionInfo) => void;
-  onMouseStart: MouseStart;
-  onMouseStop: (positionInfo: PositionInfo) => void;
-  triggerEvent: TriggerEvent;
-  useContextMenu: boolean;
-}
-
 class MouseHandler {
   private classNames: ClassNames;
   private element: HTMLElement;
-  private getMouseDelay: GetMouseDelay;
-  private getNode: GetNode;
 
   private isMouseDelayMet: boolean;
 
@@ -46,44 +47,23 @@ class MouseHandler {
   private mouseDelayTimer: null | number;
 
   private mouseDownInfo: null | PositionInfo;
-  private onClickButton: (node: Node) => Promise<void>;
-  private onClickTitle: (node: Node) => void;
-
-  private onMouseCapture: MouseCapture;
-
-  private onMouseDrag: (positionInfo: PositionInfo) => void;
-
-  private onMouseStart: MouseStart;
-
-  private onMouseStop: (positionInfo: PositionInfo) => void;
-
-  private triggerEvent: TriggerEvent;
+  private options: MouseHandlerOptions;
+  private tree: MouseHandlerTree;
+  // As it was when the listeners were added, so that deinit removes them.
   private useContextMenu: boolean;
-  constructor({
-    classNames,
-    element,
-    getMouseDelay,
-    getNode,
-    onClickButton,
-    onClickTitle,
-    onMouseCapture,
-    onMouseDrag,
-    onMouseStart,
-    onMouseStop,
-    triggerEvent,
-    useContextMenu,
-  }: MouseHandlerParams) {
+
+  constructor(
+    tree: MouseHandlerTree,
+    element: HTMLElement,
+    classNames: ClassNames,
+    options: MouseHandlerOptions,
+  ) {
+    const useContextMenu = options.useContextMenu;
+
     this.classNames = classNames;
     this.element = element;
-    this.getMouseDelay = getMouseDelay;
-    this.getNode = getNode;
-    this.onClickButton = onClickButton;
-    this.onClickTitle = onClickTitle;
-    this.onMouseCapture = onMouseCapture;
-    this.onMouseDrag = onMouseDrag;
-    this.onMouseStart = onMouseStart;
-    this.onMouseStop = onMouseStop;
-    this.triggerEvent = triggerEvent;
+    this.options = options;
+    this.tree = tree;
     this.useContextMenu = useContextMenu;
 
     element.addEventListener("click", this.handleClick);
@@ -120,7 +100,7 @@ class MouseHandler {
     const button = element.closest<HTMLElement>(`.${this.classNames.toggler}`);
 
     if (button) {
-      const node = this.getNode(button);
+      const node = this.tree.getNode(button);
 
       if (node) {
         return {
@@ -134,7 +114,7 @@ class MouseHandler {
       );
 
       if (treeElement) {
-        const node = this.getNode(treeElement);
+        const node = this.tree.getNode(treeElement);
         if (node) {
           return {
             node,
@@ -159,7 +139,7 @@ class MouseHandler {
 
     switch (clickTarget.type) {
       case "button": {
-        void this.onClickButton(clickTarget.node);
+        void this.tree.toggle(clickTarget.node);
 
         e.preventDefault();
         e.stopPropagation();
@@ -168,12 +148,12 @@ class MouseHandler {
 
       case "label": {
         if (
-          this.triggerEvent("tree.click", {
+          this.tree.triggerEvent("tree.click", {
             node: clickTarget.node,
             originalEvent: e,
           })
         ) {
-          this.onClickTitle(clickTarget.node);
+          this.tree.clickTitle(clickTarget.node);
         }
         break;
       }
@@ -193,7 +173,7 @@ class MouseHandler {
       return;
     }
 
-    const node = this.getNode(div);
+    const node = this.tree.getNode(div);
 
     if (!node) {
       return;
@@ -202,7 +182,7 @@ class MouseHandler {
     e.preventDefault();
     e.stopPropagation();
 
-    this.triggerEvent("tree.contextmenu", {
+    this.tree.triggerEvent("tree.contextmenu", {
       node,
       originalEvent: e,
     });
@@ -216,7 +196,7 @@ class MouseHandler {
     const clickTarget = this.getClickTarget(e.target as HTMLElement);
 
     if (clickTarget?.type === "label") {
-      this.triggerEvent("tree.dblclick", {
+      this.tree.triggerEvent("tree.dblclick", {
         node: clickTarget.node,
         originalEvent: e,
       });
@@ -231,7 +211,7 @@ class MouseHandler {
 
     this.mouseDownInfo = positionInfo;
 
-    if (!this.onMouseCapture(positionInfo)) {
+    if (!this.tree.mouseCapture(positionInfo)) {
       return false;
     }
 
@@ -245,7 +225,7 @@ class MouseHandler {
     positionInfo: PositionInfo,
   ): void {
     if (this.isMouseStarted) {
-      this.onMouseDrag(positionInfo);
+      this.tree.mouseDrag(positionInfo);
 
       if (e.cancelable) {
         e.preventDefault();
@@ -258,11 +238,11 @@ class MouseHandler {
     }
 
     if (this.mouseDownInfo) {
-      this.isMouseStarted = this.onMouseStart(this.mouseDownInfo);
+      this.isMouseStarted = this.tree.mouseStart(this.mouseDownInfo);
     }
 
     if (this.isMouseStarted) {
-      this.onMouseDrag(positionInfo);
+      this.tree.mouseDrag(positionInfo);
 
       if (e.cancelable) {
         e.preventDefault();
@@ -281,7 +261,7 @@ class MouseHandler {
     }
 
     this.isMouseStarted = false;
-    this.onMouseStop(positionInfo);
+    this.tree.mouseStop(positionInfo);
   }
 
   private handleStartMouse(): void {
@@ -296,7 +276,7 @@ class MouseHandler {
       passive: false,
     });
 
-    const mouseDelay = this.getMouseDelay();
+    const mouseDelay = this.options.startDndDelay ?? 0;
 
     if (mouseDelay) {
       this.startMouseDelayTimer(mouseDelay);

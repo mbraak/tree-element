@@ -55,16 +55,17 @@ const createSelectNodeHandler = ({
   triggerEvent = vi.fn(),
   updateTabStop = vi.fn(),
 }: CreateSelectNodeHandlerParams = {}) =>
-  new SelectNodeHandler({
-    getNodeById,
-    getNodeElementForNode,
-    getOnCanSelectNode: () => onCanSelectNode,
-    getSelectable: () => selectable,
-    openParents,
-    saveState,
-    triggerEvent,
-    updateTabStop,
-  });
+  new SelectNodeHandler(
+    {
+      getNodeById,
+      getNodeElementForNode,
+      openParents,
+      saveState,
+      triggerEvent,
+      updateTabStop,
+    },
+    { onCanSelectNode, selectable },
+  );
 
 describe("getSelectedNodesUnder", () => {
   it("returns the nodes when the nodes have an id", () => {

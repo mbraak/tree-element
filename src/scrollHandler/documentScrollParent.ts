@@ -6,18 +6,13 @@ import type {
 import { getOffsetTop } from "../positionUtils";
 import { ScrollParent } from "./scrollParent";
 
-interface Params {
-  refreshHitAreas: () => void;
-  treeElement: HTMLElement;
-}
-
 export default class DocumentScrollParent extends ScrollParent {
   private documentScrollHeight?: number;
   private documentScrollWidth?: number;
   private treeElement: HTMLElement;
 
-  constructor({ refreshHitAreas, treeElement }: Params) {
-    super({ container: document.documentElement, refreshHitAreas });
+  constructor(treeElement: HTMLElement, refreshHitAreas: () => void) {
+    super(document.documentElement, refreshHitAreas);
 
     this.treeElement = treeElement;
   }
