@@ -9,7 +9,6 @@ import {
   getPositionInfoFromTouch,
 } from "./mouseUtils";
 
-export type GetMouseDelay = () => number;
 export type GetNode = (element: HTMLElement) => Node | null;
 export type MouseCapture = (positionInfo: PositionInfo) => boolean | null;
 // The options the handler reads: TreeElement passes its options object.

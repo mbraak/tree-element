@@ -11,6 +11,13 @@ import type {
   TriggerEvent,
 } from "./methodTypes";
 import type { Node } from "./node";
+import type { TreeElementOptions } from "./options";
+
+// The options the key handler reads: TreeElement passes its options object.
+export type KeyHandlerOptions = Pick<
+  TreeElementOptions,
+  "keyboardSupport" | "multiSelect"
+>;
 
 // What the key handler calls on the selection: the SelectNodeHandler.
 export interface KeyHandlerSelection {
@@ -36,21 +43,23 @@ export interface KeyHandlerTree {
  */
 
 export default class KeyHandler {
+  // Whether the keydown listener is added. setKeyboardSupport changes it.
   private keyboardSupport: boolean;
-  private multiSelect: boolean;
+  private options: KeyHandlerOptions;
   private selection: KeyHandlerSelection;
   private tree: KeyHandlerTree;
 
   constructor(
     tree: KeyHandlerTree,
     selection: KeyHandlerSelection,
-    keyboardSupport: boolean,
-    multiSelect: boolean,
+    options: KeyHandlerOptions,
   ) {
+    const keyboardSupport = options.keyboardSupport;
+
     this.tree = tree;
     this.selection = selection;
     this.keyboardSupport = keyboardSupport;
-    this.multiSelect = multiSelect;
+    this.options = options;
 
     if (keyboardSupport) {
       document.addEventListener("keydown", this.handleKeyDown);
@@ -86,11 +95,6 @@ export default class KeyHandler {
     }
   }
 
-  // Change multiSelect after construction
-  public setMultiSelect(multiSelect: boolean): void {
-    this.multiSelect = multiSelect;
-  }
-
   // Activate the node, for example to open its edit page.
   private activate(node: Node, originalEvent: KeyboardEvent): boolean {
     this.tree.triggerEvent("tree.activate", { node, originalEvent });
@@ -100,7 +104,7 @@ export default class KeyHandler {
   // No node is selected. These keys select the focused node, which is
   // usually the first node, see TreeElement.updateTabStop.
   private getCurrentNode(): Node | null {
-    return this.multiSelect
+    return this.options.multiSelect
       ? this.tree.getActiveNode()
       : this.tree.getSelectedNode();
   }
@@ -112,7 +116,7 @@ export default class KeyHandler {
       return false;
     }
 
-    if (this.multiSelect) {
+    if (this.options.multiSelect) {
       this.tree.focusNode(node);
     } else {
       this.selection.selectSingleNode(node);
@@ -162,7 +166,7 @@ export default class KeyHandler {
 
     switch (e.key) {
       case " ": {
-        isKeyHandled = this.multiSelect
+        isKeyHandled = this.options.multiSelect
           ? this.toggle(focusedNode)
           : this.handleKey(e.key, focusedNode);
         break;
@@ -176,7 +180,7 @@ export default class KeyHandler {
       case "Enter": {
         // Without a selected node, activate the focused node
         isKeyHandled = this.activate(
-          this.multiSelect
+          this.options.multiSelect
             ? focusedNode
             : (this.tree.getSelectedNode() ?? focusedNode),
           e,

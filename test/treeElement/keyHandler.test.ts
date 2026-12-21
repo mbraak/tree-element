@@ -58,8 +58,7 @@ const createKeyHandler = ({
       triggerEvent,
     },
     { selectSingleNode: selectNode, toggleNodeInSelection },
-    keyboardSupport,
-    multiSelect,
+    { keyboardSupport, multiSelect },
   );
 
 const pressKey = (key: string) => {

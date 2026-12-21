@@ -87,7 +87,7 @@ export default class TreeElement {
     this.fallbackTabStop = null;
     this.activeNode = null;
 
-    const { keyboardSupport, multiSelect } = this.options;
+    const { multiSelect } = this.options;
 
     const classNames = this.classNames;
     const treeElement = this.htmlElement;
@@ -119,12 +119,7 @@ export default class TreeElement {
       this.options,
     );
 
-    const keyHandler = new KeyHandler(
-      this,
-      selectNodeHandler,
-      keyboardSupport,
-      multiSelect,
-    );
+    const keyHandler = new KeyHandler(this, selectNodeHandler, this.options);
 
     const renderer = new ElementsRenderer(
       this,
@@ -1332,7 +1327,6 @@ export default class TreeElement {
   private setMultiSelect(multiSelect: boolean): void {
     const focusedNode = this.getFocusedNode();
 
-    this.keyHandler.setMultiSelect(multiSelect);
     this.renderer.setMultiSelect(multiSelect);
 
     if (multiSelect) {
