@@ -2,7 +2,7 @@
   "presets": ["@babel/preset-typescript", "@babel/preset-env"],
   "plugins": [
     [
-      "/Users/marcobraak/babel-plugin-prefix-private-members/dist/index.js",
+      "babel-plugin-prefix-private-members",
       {
         "aliases": {
           "treeElement/": "./src/"
