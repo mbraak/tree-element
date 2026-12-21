@@ -48,15 +48,15 @@ const createFolderElement = ({
 
   const triggerEvent = vi.fn();
 
-  const folderElement = new FolderElement({
-    classNames: defaultClassNames,
-    getScrollLeft: () => 0,
-    icons: { closed: closedIconElement, opened: openedIconElement },
-    node: folderNode,
-    renderChildren: renderer.renderChildren.bind(renderer),
+  const folderElement = new FolderElement(
+    folderNode,
     treeElement,
-    triggerEvent,
-  });
+    defaultClassNames,
+    { getScrollLeft: () => 0 },
+    {},
+    { renderChildren: renderer.renderChildren.bind(renderer), triggerEvent },
+    { closed: closedIconElement, opened: openedIconElement },
+  );
 
   return { folderElement, folderNode, triggerEvent };
 };
@@ -378,15 +378,15 @@ describe("open: a folder that is not rendered", () => {
     const treeHtml = treeElement.outerHTML;
 
     const triggerEvent = vi.fn();
-    const folderElement = new FolderElement({
-      classNames: defaultClassNames,
-      getScrollLeft: () => 0,
-      icons: { closed: undefined, opened: undefined },
-      node: subfolder,
-      renderChildren: renderer.renderChildren.bind(renderer),
+    const folderElement = new FolderElement(
+      subfolder,
       treeElement,
-      triggerEvent,
-    });
+      defaultClassNames,
+      { getScrollLeft: () => 0 },
+      {},
+      { renderChildren: renderer.renderChildren.bind(renderer), triggerEvent },
+      { closed: undefined, opened: undefined },
+    );
 
     await folderElement.open(false, 0);
 

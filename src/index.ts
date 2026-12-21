@@ -766,6 +766,20 @@ export default class TreeElement {
   }
 
   /**
+   * Render the children of a folder that is opened. A selected node in a
+   * closed folder is rendered when the folder is opened, which can be after
+   * it was selected. It becomes the tab stop then, so the fallback tab stop
+   * must go.
+   *
+   * @hidden
+   */
+  public renderChildren(folder: Node): HTMLUListElement | null {
+    const ul = this.renderer.renderChildren(folder);
+    this.updateTabStop();
+    return ul;
+  }
+
+  /**
   @hidden
   */
   public saveState(): void {
@@ -1027,52 +1041,25 @@ export default class TreeElement {
   }
 
   private createFolderElement(node: Node) {
-    const classNames = this.classNames;
-    const getScrollLeft = this.scrollHandler.getScrollLeft.bind(
-      this.scrollHandler,
-    );
-    const tabIndex = this.options.tabIndex;
-    const treeElement = this.htmlElement;
-    const triggerEvent = this.triggerEvent.bind(this);
-
-    // A selected node in a closed folder is rendered when the folder is
-    // opened, which can be after it was selected. It becomes the tab stop
-    // then, so the fallback tab stop must go.
-    const renderChildren = (folder: Node) => {
-      const ul = this.renderer.renderChildren(folder);
-      this.updateTabStop();
-      return ul;
-    };
-
-    return new FolderElement({
-      classNames,
-      getScrollLeft,
-      icons: this.renderer.icons,
-      multiSelect: this.options.multiSelect,
+    return new FolderElement(
       node,
-      renderChildren,
-      tabIndex,
-      treeElement,
-      triggerEvent,
-    });
+      this.htmlElement,
+      this.classNames,
+      this.scrollHandler,
+      this.options,
+      this,
+      this.renderer.icons,
+    );
   }
 
   private createNodeElement(node: Node) {
-    const classNames = this.classNames;
-    const getScrollLeft = this.scrollHandler.getScrollLeft.bind(
-      this.scrollHandler,
-    );
-    const tabIndex = this.options.tabIndex;
-    const treeElement = this.htmlElement;
-
-    return new NodeElement({
-      classNames,
-      getScrollLeft,
-      multiSelect: this.options.multiSelect,
+    return new NodeElement(
       node,
-      tabIndex,
-      treeElement,
-    });
+      this.htmlElement,
+      this.classNames,
+      this.scrollHandler,
+      this.options,
+    );
   }
 
   /* Create a RequestUrl based on the url in the options.

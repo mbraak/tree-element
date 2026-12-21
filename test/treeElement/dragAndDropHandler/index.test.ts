@@ -53,12 +53,13 @@ const createDragAndDropHandler = ({
 
   const getNodeElementForNode = vi.fn(
     (node: Node) =>
-      new NodeElement({
-        classNames: defaultClassNames,
-        getScrollLeft,
+      new NodeElement(
         node,
         treeElement,
-      }),
+        defaultClassNames,
+        { getScrollLeft },
+        {},
+      ),
   );
 
   const getNodeElement = vi.fn((element: HTMLElement) => {
@@ -75,12 +76,13 @@ const createDragAndDropHandler = ({
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (resultNode) {
-      return new NodeElement({
-        classNames: defaultClassNames,
-        getScrollLeft,
-        node: resultNode,
+      return new NodeElement(
+        resultNode,
         treeElement,
-      });
+        defaultClassNames,
+        { getScrollLeft },
+        {},
+      );
     }
     return null;
   });
