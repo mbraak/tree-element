@@ -46,15 +46,16 @@ export interface ElementsRendererTree {
 export default class ElementsRenderer {
   public icons: FolderIcons;
   private classNames: ClassNames;
-  private closedFolderTemplate: HTMLLIElement;
+  // The templates are set by updateTemplates
+  private closedFolderTemplate!: HTMLLIElement;
   private dragAndDrop: boolean;
-  private groupUlTemplate: HTMLUListElement;
+  private groupUlTemplate!: HTMLUListElement;
   private htmlElement: HTMLElement;
   private multiSelect: boolean;
-  private nodeTemplate: HTMLLIElement;
-  private openedFolderTemplate: HTMLLIElement;
+  private nodeTemplate!: HTMLLIElement;
+  private openedFolderTemplate!: HTMLLIElement;
   private options: ElementsRendererOptions;
-  private rootUlTemplate: HTMLUListElement;
+  private rootUlTemplate!: HTMLUListElement;
   private tabIndex?: number;
   private tree: ElementsRendererTree;
 
@@ -76,12 +77,7 @@ export default class ElementsRenderer {
       opened: this.createButtonElement(options.openedIcon ?? "+"),
     };
 
-    const templates = this.createTemplates();
-    this.closedFolderTemplate = templates.closedFolderTemplate;
-    this.groupUlTemplate = templates.groupUlTemplate;
-    this.nodeTemplate = templates.nodeTemplate;
-    this.openedFolderTemplate = templates.openedFolderTemplate;
-    this.rootUlTemplate = templates.rootUlTemplate;
+    this.updateTemplates();
   }
 
   public render(fromNode: Node | null): void {
@@ -363,16 +359,6 @@ export default class ElementsRenderer {
     return li;
   }
 
-  private createTemplates() {
-    return {
-      closedFolderTemplate: this.createFolderTemplate(false),
-      groupUlTemplate: this.createUlTemplate(false),
-      nodeTemplate: this.createNodeTemplate(),
-      openedFolderTemplate: this.createFolderTemplate(true),
-      rootUlTemplate: this.createUlTemplate(true),
-    };
-  }
-
   private createTitleSpanTemplate(isFolder: boolean): HTMLSpanElement {
     const titleSpan = document.createElement("span");
 
@@ -485,12 +471,12 @@ export default class ElementsRenderer {
     return node.hasChildren() && node.is_open === true;
   }
 
+  // Create the templates from the current options
   private updateTemplates(): void {
-    const templates = this.createTemplates();
-    this.closedFolderTemplate = templates.closedFolderTemplate;
-    this.groupUlTemplate = templates.groupUlTemplate;
-    this.nodeTemplate = templates.nodeTemplate;
-    this.openedFolderTemplate = templates.openedFolderTemplate;
-    this.rootUlTemplate = templates.rootUlTemplate;
+    this.closedFolderTemplate = this.createFolderTemplate(false);
+    this.groupUlTemplate = this.createUlTemplate(false);
+    this.nodeTemplate = this.createNodeTemplate();
+    this.openedFolderTemplate = this.createFolderTemplate(true);
+    this.rootUlTemplate = this.createUlTemplate(true);
   }
 }
