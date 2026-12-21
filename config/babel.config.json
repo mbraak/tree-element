@@ -4,15 +4,18 @@
     [
       "babel-plugin-prefix-private-members",
       {
-        "aliases": { "treeElement/": "./src/" },
+        "aliases": {
+          "treeElement/": "./src/"
+        },
         "prefixParameterKeys": true,
-        "prefixPublicMembers": true,
-        "excludeClasses": ["Node", "TreeElement"]
+        "entry": "src/index.ts"
       }
     ],
     [
       "./babelPluginMinifySyntax.mjs",
-      { "excludeClasses": ["Node", "TreeElement"] }
+      {
+        "excludeClasses": ["Node", "TreeElement"]
+      }
     ]
   ],
   "env": {

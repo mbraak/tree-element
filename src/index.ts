@@ -87,193 +87,53 @@ export default class TreeElement {
     this.fallbackTabStop = null;
     this.activeNode = null;
 
-    const {
-      ariaLabel,
-      ariaLabelledBy,
-      autoEscape,
-      buttonLeft,
-      closedIcon,
-      dataFilter,
-      dragAndDrop,
-      keyboardSupport,
-      multiSelect,
-      onCanMove,
-      onCanMoveTo,
-      onCreateLi,
-      onDragMove,
-      onDragStop,
-      onGetStateFromStorage,
-      onIsMoveHandle,
-      onSetStateFromStorage,
-      openedIcon,
-      openFolderDelay,
-      rtl,
-      saveState: saveStateOption,
-      showEmptyFolder,
-      tabIndex,
-    } = this.options;
+    const { multiSelect } = this.options;
 
     const classNames = this.classNames;
-    const closeNode = this.closeNode.bind(this);
-    const getNodeElement = this.getNodeElement.bind(this);
-    const getNodeElementForNode = this.getNodeElementForNode.bind(this);
-    const getFocusedNode = this.getFocusedNode.bind(this);
-    const getNodeById = this.getNodeById.bind(this);
-    const getSelectedNode = this.getSelectedNode.bind(this);
-    const getTree = this.getTree.bind(this);
-    const loadData = this.loadData.bind(this);
-    const openNode = this.openNode.bind(this);
-    const openParents = this.openParents.bind(this);
-    const refreshElements = this.refreshElements.bind(this);
-    const refreshHitAreas = this.refreshHitAreas.bind(this);
-    const setNodeElement = this.setNodeElement.bind(this);
     const treeElement = this.htmlElement;
-    const triggerEvent = this.triggerEvent.bind(this);
-    const updateTabStop = this.updateTabStop.bind(this);
+    const selectNodeHandler = new SelectNodeHandler(this, this.options);
 
-    const saveState = () => {
-      saveStateHandler.saveState();
-    };
-
-    const selectNodeHandler = new SelectNodeHandler({
-      getNodeById,
-      getNodeElementForNode,
-      getOnCanSelectNode: () => this.options.onCanSelectNode,
-      getSelectable: () => this.options.selectable,
-      openParents,
-      saveState,
-      triggerEvent,
-      updateTabStop,
-    });
-
-    const addToSelection =
-      selectNodeHandler.addToSelection.bind(selectNodeHandler);
-    const getSelectedNodes =
-      selectNodeHandler.getSelectedNodes.bind(selectNodeHandler);
-    const isNodeSelected =
-      selectNodeHandler.isNodeSelected.bind(selectNodeHandler);
-    const removeFromSelection =
-      selectNodeHandler.removeFromSelection.bind(selectNodeHandler);
-    const selectNode =
-      selectNodeHandler.selectSingleNode.bind(selectNodeHandler);
-
-    const toggleNodeInSelection =
-      selectNodeHandler.toggleNodeInSelection.bind(selectNodeHandler);
-
-    // With multiSelect, a click adds a node to the selection or removes it
-    const onClickTitle = (node: Node) => {
-      if (this.options.multiSelect) {
-        toggleNodeInSelection(node, false);
-        this.focusNode(node);
-      } else {
-        selectNode(node);
-      }
-    };
-
-    const getMouseDelay = () => this.options.startDndDelay ?? 0;
-
-    const dataLoader = new DataLoader({
-      classNames,
-      dataFilter,
-      loadData,
+    const dataLoader = new DataLoader(
+      this,
       treeElement,
-      triggerEvent,
-    });
+      classNames,
+      this.options,
+    );
 
-    const saveStateHandler = new SaveStateHandler({
-      addToSelection,
-      getNodeById,
-      getSelectedNodes,
-      getTree,
-      onGetStateFromStorage,
-      onSetStateFromStorage,
-      openNode,
-      refreshElements,
-      removeFromSelection,
-      saveState: saveStateOption,
-    });
+    const saveStateHandler = new SaveStateHandler(
+      this,
+      selectNodeHandler,
+      this.options,
+    );
 
-    const scrollHandler = new ScrollHandler({
-      refreshHitAreas,
+    const scrollHandler = new ScrollHandler(
       treeElement,
-    });
+      this.refreshHitAreas.bind(this),
+    );
 
-    const getScrollLeft = scrollHandler.getScrollLeft.bind(scrollHandler);
-
-    const dndHandler = new DragAndDropHandler({
-      autoEscape,
-      classNames,
-      getNodeElement,
-      getNodeElementForNode,
-      getScrollLeft,
-      getTree,
-      onCanMove,
-      onCanMoveTo,
-      onDragMove,
-      onDragStop,
-      onIsMoveHandle,
-      openFolderDelay,
-      openNode,
-      refreshElements,
+    const dndHandler = new DragAndDropHandler(
+      this,
+      scrollHandler,
       treeElement,
-      triggerEvent,
-    });
-
-    const keyHandler = new KeyHandler({
-      closeNode,
-      focusNode: this.focusNode.bind(this),
-      getActiveNode: this.getActiveNode.bind(this),
-      getFocusedNode,
-      getSelectedNode,
-      getTree,
-      keyboardSupport,
-      multiSelect,
-      openNode,
-      selectNode,
-      toggleNodeInSelection,
-      triggerEvent,
-    });
-
-    const renderer = new ElementsRenderer({
-      ariaLabel,
-      ariaLabelledBy,
-      autoEscape,
-      buttonLeft,
       classNames,
-      closedIcon,
-      dragAndDrop,
-      getTree,
-      htmlElement: treeElement,
-      isNodeSelected,
-      multiSelect,
-      onCreateLi,
-      openedIcon,
-      rtl,
-      setNodeElement,
-      showEmptyFolder,
-      tabIndex,
-    });
+      this.options,
+    );
 
-    const getNode = this.getNode.bind(this);
-    const onMouseCapture = this.mouseCapture.bind(this);
-    const onMouseDrag = this.mouseDrag.bind(this);
-    const onMouseStart = this.mouseStart.bind(this);
-    const onMouseStop = this.mouseStop.bind(this);
+    const keyHandler = new KeyHandler(this, selectNodeHandler, this.options);
 
-    const mouseHandler = new MouseHandler({
+    const renderer = new ElementsRenderer(
+      this,
+      treeElement,
       classNames,
-      element: treeElement,
-      getMouseDelay,
-      getNode,
-      onClickButton: this.toggle.bind(this),
-      onClickTitle,
-      onMouseCapture,
-      onMouseDrag,
-      onMouseStart,
-      onMouseStop,
-      triggerEvent,
-      useContextMenu: this.options.useContextMenu,
-    });
+      this.options,
+    );
+
+    const mouseHandler = new MouseHandler(
+      this,
+      treeElement,
+      classNames,
+      this.options,
+    );
 
     this.dataLoader = dataLoader;
     this.dndHandler = dndHandler;
@@ -377,6 +237,21 @@ export default class TreeElement {
   }
 
   /**
+  A click on the title of a node selects it. With multiSelect it adds the
+  node to the selection or removes it, and focuses it.
+
+  @hidden
+  */
+  public clickTitle(node: Node): void {
+    if (this.options.multiSelect) {
+      this.selectNodeHandler.toggleNodeInSelection(node, false);
+      this.focusNode(node);
+    } else {
+      this.selectNodeHandler.selectSingleNode(node);
+    }
+  }
+
+  /**
    * Closes a folder. Await the promise when you need to know the closing
    * animation has finished.
    *
@@ -417,6 +292,50 @@ export default class TreeElement {
     this.htmlElement.removeEventListener("focusin", this.handleFocusIn);
 
     this.tree = new Node({}, true);
+  }
+
+  /**
+  Move the focus to a node, without selecting it.
+
+  @hidden
+  */
+  public focusNode(node: Node): void {
+    this.activeNode = node;
+    this.updateTabStop();
+    node.element?.focus();
+  }
+
+  /**
+  With multiSelect: the active node, if it is still rendered in the tree.
+
+  @hidden
+  */
+  public getActiveNode(): Node | null {
+    const element = this.activeNode?.element;
+
+    return element && this.htmlElement.contains(element)
+      ? this.activeNode
+      : null;
+  }
+
+  /**
+  The node of the HTML element that has the focus, if it is in this tree.
+
+  @hidden
+  */
+  public getFocusedNode(): Node | null {
+    const activeElement = document.activeElement;
+
+    // An active element must exist and the keyboard must still work for input elements.
+    if (
+      !activeElement ||
+      !["A", "LI", "SPAN"].includes(activeElement.tagName)
+    ) {
+      return null;
+    }
+
+    const node = this.getNode(activeElement as HTMLElement);
+    return node?.tree === this.tree ? node : null;
   }
 
   /**
@@ -477,6 +396,23 @@ export default class TreeElement {
    */
   public getNodeByNameMustExist(name: string): Node {
     return this.tree.getNodeByNameMustExist(name);
+  }
+
+  /**
+  @hidden
+  */
+  public getNodeElement(element: HTMLElement): NodeElement | null {
+    const node = this.getNode(element);
+    return node ? this.getNodeElementForNode(node) : null;
+  }
+
+  /**
+  @hidden
+  */
+  public getNodeElementForNode(node: Node): NodeElement {
+    return node.isFolder()
+      ? this.createFolderElement(node)
+      : this.createNodeElement(node);
   }
 
   /**
@@ -611,6 +547,54 @@ export default class TreeElement {
   }
 
   /**
+  @hidden
+  */
+  public mouseCapture(positionInfo: PositionInfo): boolean | null {
+    return this.options.dragAndDrop
+      ? this.dndHandler.mouseCapture(positionInfo)
+      : false;
+  }
+
+  /**
+  @hidden
+  */
+  public mouseDrag(positionInfo: PositionInfo): boolean {
+    /* istanbul ignore if */
+    if (!this.options.dragAndDrop) {
+      return false;
+    }
+
+    const result = this.dndHandler.mouseDrag(positionInfo);
+    this.scrollHandler.checkScrolling(positionInfo);
+    return result;
+  }
+
+  /**
+  @hidden
+  */
+  public mouseStart(positionInfo: PositionInfo): boolean {
+    /* istanbul ignore if */
+    if (!this.options.dragAndDrop) {
+      return false;
+    }
+
+    return this.dndHandler.mouseStart(positionInfo);
+  }
+
+  /**
+  @hidden
+  */
+  public mouseStop(positionInfo: PositionInfo): void {
+    /* istanbul ignore if */
+    if (!this.options.dragAndDrop) {
+      return;
+    }
+
+    this.scrollHandler.stopScrolling();
+    this.dndHandler.mouseStop(positionInfo);
+  }
+
+  /**
    * Selects the next visible node, like the down arrow key. With
    * `multiSelect` it moves the focus instead.
    *
@@ -699,6 +683,17 @@ export default class TreeElement {
   }
 
   /**
+  @hidden
+  */
+  public openParents(node: Node) {
+    const parent = node.parent;
+
+    if (parent?.parent && !parent.is_open) {
+      void this.openNode(parent, false);
+    }
+  }
+
+  /**
    * Adds a node as the first child of a parent.
    *
    * @returns The new node.
@@ -720,6 +715,28 @@ export default class TreeElement {
    */
   public refresh() {
     this.refreshElements(null);
+  }
+
+  /*
+  Redraw the tree or part of the tree.
+    from_node: redraw this subtree
+  */
+  /**
+  @hidden
+  */
+  public refreshElements(fromNode: Node | null): void {
+    const focusedNode = this.getFocusedNode();
+
+    // The renderer marks the selected nodes, so only the focus needs restoring
+    this.renderer.render(fromNode);
+
+    if (focusedNode) {
+      this.restoreFocus(focusedNode);
+    }
+
+    this.updateTabStop();
+
+    this.triggerEvent("tree.refresh");
   }
 
   /**
@@ -746,6 +763,27 @@ export default class TreeElement {
     const parent = node.parent;
     node.remove();
     this.refreshElements(parent);
+  }
+
+  /**
+   * Render the children of a folder that is opened. A selected node in a
+   * closed folder is rendered when the folder is opened, which can be after
+   * it was selected. It becomes the tab stop then, so the fallback tab stop
+   * must go.
+   *
+   * @hidden
+   */
+  public renderChildren(folder: Node): HTMLUListElement | null {
+    const ul = this.renderer.renderChildren(folder);
+    this.updateTabStop();
+    return ul;
+  }
+
+  /**
+  @hidden
+  */
+  public saveState(): void {
+    this.saveStateHandler.saveState();
   }
 
   /**
@@ -785,6 +823,15 @@ export default class TreeElement {
       mustToggle: false,
       ...options,
     });
+  }
+
+  /**
+  Set this HTML element to this node in the node map.
+
+  @hidden
+  */
+  public setNodeElement(element: HTMLElement, node: Node) {
+    this.nodeMap.set(element, node);
   }
 
   /**
@@ -872,6 +919,18 @@ export default class TreeElement {
   }
 
   /**
+  Triggers an event on the tree element. Returns false when it is cancelled.
+
+  @hidden
+  */
+  public triggerEvent<Name extends TreeEventName>(
+    eventName: Name,
+    values?: TreeEvents[Name],
+  ): boolean {
+    return this.triggerEventProvider(this.htmlElement, eventName, values);
+  }
+
+  /**
    * Updates the data of a node and re-renders it. A string updates just the
    * name.
    *
@@ -915,6 +974,44 @@ export default class TreeElement {
     this.refreshElements(node);
   }
 
+  /**
+   * Keyboard users reach the tree through the tab stop. The selected node is
+   * the tab stop, see NodeElement.select. Without a selected node, the first
+   * node is the tab stop, so the tree can always be reached.
+   * With multiSelect the tab stop is the active node: the node that was
+   * focused last. Without one, it is the first node.
+   *
+   * @hidden
+   */
+  public updateTabStop(): void {
+    const tabIndex = this.options.tabIndex;
+    const multiSelect = this.options.multiSelect;
+    const previousTabStop = this.fallbackTabStop;
+    let tabStop: HTMLElement | null;
+
+    if (tabIndex == null) {
+      tabStop = null;
+    } else if (multiSelect) {
+      tabStop = this.getActiveNode()?.element ?? this.getFirstTreeItem();
+    } else {
+      tabStop = this.hasRenderedSelectedNode() ? null : this.getFirstTreeItem();
+    }
+
+    if (
+      previousTabStop &&
+      previousTabStop !== tabStop &&
+      (multiSelect || previousTabStop.getAttribute("aria-selected") !== "true")
+    ) {
+      previousTabStop.setAttribute("tabindex", "-1");
+    }
+
+    if (tabStop && tabIndex != null) {
+      tabStop.setAttribute("tabindex", String(tabIndex));
+    }
+
+    this.fallbackTabStop = tabStop;
+  }
+
   // Open the nodes up to the autoOpen level. A folder that is loaded on
   // demand is fetched first, and its children are opened when the data has
   // arrived.
@@ -944,52 +1041,25 @@ export default class TreeElement {
   }
 
   private createFolderElement(node: Node) {
-    const classNames = this.classNames;
-    const getScrollLeft = this.scrollHandler.getScrollLeft.bind(
-      this.scrollHandler,
-    );
-    const tabIndex = this.options.tabIndex;
-    const treeElement = this.htmlElement;
-    const triggerEvent = this.triggerEvent.bind(this);
-
-    // A selected node in a closed folder is rendered when the folder is
-    // opened, which can be after it was selected. It becomes the tab stop
-    // then, so the fallback tab stop must go.
-    const renderChildren = (folder: Node) => {
-      const ul = this.renderer.renderChildren(folder);
-      this.updateTabStop();
-      return ul;
-    };
-
-    return new FolderElement({
-      classNames,
-      getScrollLeft,
-      icons: this.renderer.icons,
-      multiSelect: this.options.multiSelect,
+    return new FolderElement(
       node,
-      renderChildren,
-      tabIndex,
-      treeElement,
-      triggerEvent,
-    });
+      this.htmlElement,
+      this.classNames,
+      this.scrollHandler,
+      this.options,
+      this,
+      this.renderer.icons,
+    );
   }
 
   private createNodeElement(node: Node) {
-    const classNames = this.classNames;
-    const getScrollLeft = this.scrollHandler.getScrollLeft.bind(
-      this.scrollHandler,
-    );
-    const tabIndex = this.options.tabIndex;
-    const treeElement = this.htmlElement;
-
-    return new NodeElement({
-      classNames,
-      getScrollLeft,
-      multiSelect: this.options.multiSelect,
+    return new NodeElement(
       node,
-      tabIndex,
-      treeElement,
-    });
+      this.htmlElement,
+      this.classNames,
+      this.scrollHandler,
+      this.options,
+    );
   }
 
   /* Create a RequestUrl based on the url in the options.
@@ -1040,23 +1110,6 @@ export default class TreeElement {
     }
   }
 
-  // The treeitem of the first node, or null when the tree is empty
-  // Move the focus to a node, without selecting it
-  private focusNode(node: Node): void {
-    this.activeNode = node;
-    this.updateTabStop();
-    node.element?.focus();
-  }
-
-  // With multiSelect: the active node, if it is still rendered in the tree
-  private getActiveNode(): Node | null {
-    const element = this.activeNode?.element;
-
-    return element && this.htmlElement.contains(element)
-      ? this.activeNode
-      : null;
-  }
-
   // Get the maximum level for auto open
   private getAutoOpenMaxLevel(): number {
     if (this.options.autoOpen === true) {
@@ -1073,35 +1126,9 @@ export default class TreeElement {
     return 0;
   }
 
+  // The treeitem of the first node, or null when the tree is empty
   private getFirstTreeItem(): HTMLElement | null {
     return this.tree.children[0]?.element ?? null;
-  }
-
-  // The node of the HTML element that has the focus, if it is in this tree
-  private getFocusedNode(): Node | null {
-    const activeElement = document.activeElement;
-
-    // An active element must exist and the keyboard must still work for input elements.
-    if (
-      !activeElement ||
-      !["A", "LI", "SPAN"].includes(activeElement.tagName)
-    ) {
-      return null;
-    }
-
-    const node = this.getNode(activeElement as HTMLElement);
-    return node?.tree === this.tree ? node : null;
-  }
-
-  private getNodeElement(element: HTMLElement): NodeElement | null {
-    const node = this.getNode(element);
-    return node ? this.getNodeElementForNode(node) : null;
-  }
-
-  private getNodeElementForNode(node: Node): NodeElement {
-    return node.isFolder()
-      ? this.createFolderElement(node)
-      : this.createNodeElement(node);
   }
 
   private getNodeIdToBeSelected(): NodeId | null {
@@ -1197,69 +1224,6 @@ export default class TreeElement {
     this.refreshElements(parentNode);
   }
 
-  private mouseCapture(positionInfo: PositionInfo): boolean | null {
-    return this.options.dragAndDrop
-      ? this.dndHandler.mouseCapture(positionInfo)
-      : false;
-  }
-
-  private mouseDrag(positionInfo: PositionInfo): boolean {
-    /* istanbul ignore if */
-    if (!this.options.dragAndDrop) {
-      return false;
-    }
-
-    const result = this.dndHandler.mouseDrag(positionInfo);
-    this.scrollHandler.checkScrolling(positionInfo);
-    return result;
-  }
-
-  private mouseStart(positionInfo: PositionInfo): boolean {
-    /* istanbul ignore if */
-    if (!this.options.dragAndDrop) {
-      return false;
-    }
-
-    return this.dndHandler.mouseStart(positionInfo);
-  }
-
-  private mouseStop(positionInfo: PositionInfo): void {
-    /* istanbul ignore if */
-    if (!this.options.dragAndDrop) {
-      return;
-    }
-
-    this.scrollHandler.stopScrolling();
-    this.dndHandler.mouseStop(positionInfo);
-  }
-
-  private openParents(node: Node) {
-    const parent = node.parent;
-
-    if (parent?.parent && !parent.is_open) {
-      void this.openNode(parent, false);
-    }
-  }
-
-  /*
-  Redraw the tree or part of the tree.
-    from_node: redraw this subtree
-  */
-  private refreshElements(fromNode: Node | null): void {
-    const focusedNode = this.getFocusedNode();
-
-    // The renderer marks the selected nodes, so only the focus needs restoring
-    this.renderer.render(fromNode);
-
-    if (focusedNode) {
-      this.restoreFocus(focusedNode);
-    }
-
-    this.updateTabStop();
-
-    this.triggerEvent("tree.refresh");
-  }
-
   // Rendering replaces the elements of the nodes, so a focused element can be
   // gone. Then move the focus to the new element of the same node. After
   // loadData the nodes are new objects, so look the node up by its id.
@@ -1280,10 +1244,6 @@ export default class TreeElement {
     if (element && this.htmlElement.contains(element)) {
       element.focus();
     }
-  }
-
-  private saveState(): void {
-    this.saveStateHandler.saveState();
   }
 
   // Set initial state, either by restoring the state or auto-opening nodes
@@ -1354,7 +1314,6 @@ export default class TreeElement {
   private setMultiSelect(multiSelect: boolean): void {
     const focusedNode = this.getFocusedNode();
 
-    this.keyHandler.setMultiSelect(multiSelect);
     this.renderer.setMultiSelect(multiSelect);
 
     if (multiSelect) {
@@ -1366,53 +1325,6 @@ export default class TreeElement {
     this.activeNode = multiSelect ? focusedNode : null;
     this.fallbackTabStop = null;
     this.refreshElements(null);
-  }
-
-  // Set this HTML element to this node in the node map.
-  private setNodeElement(element: HTMLElement, node: Node) {
-    this.nodeMap.set(element, node);
-  }
-
-  private triggerEvent<Name extends TreeEventName>(
-    eventName: Name,
-    values?: TreeEvents[Name],
-  ): boolean {
-    return this.triggerEventProvider(this.htmlElement, eventName, values);
-  }
-
-  /* Keyboard users reach the tree through the tab stop. The selected node is
-   * the tab stop, see NodeElement.select. Without a selected node, the first
-   * node is the tab stop, so the tree can always be reached.
-   * With multiSelect the tab stop is the active node: the node that was
-   * focused last. Without one, it is the first node.
-   */
-  private updateTabStop(): void {
-    const tabIndex = this.options.tabIndex;
-    const multiSelect = this.options.multiSelect;
-    const previousTabStop = this.fallbackTabStop;
-    let tabStop: HTMLElement | null;
-
-    if (tabIndex == null) {
-      tabStop = null;
-    } else if (multiSelect) {
-      tabStop = this.getActiveNode()?.element ?? this.getFirstTreeItem();
-    } else {
-      tabStop = this.hasRenderedSelectedNode() ? null : this.getFirstTreeItem();
-    }
-
-    if (
-      previousTabStop &&
-      previousTabStop !== tabStop &&
-      (multiSelect || previousTabStop.getAttribute("aria-selected") !== "true")
-    ) {
-      previousTabStop.setAttribute("tabindex", "-1");
-    }
-
-    if (tabStop && tabIndex != null) {
-      tabStop.setAttribute("tabindex", String(tabIndex));
-    }
-
-    this.fallbackTabStop = tabStop;
   }
 }
 

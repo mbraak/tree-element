@@ -53,12 +53,13 @@ const createDragAndDropHandler = ({
 
   const getNodeElementForNode = vi.fn(
     (node: Node) =>
-      new NodeElement({
-        classNames: defaultClassNames,
-        getScrollLeft,
+      new NodeElement(
         node,
         treeElement,
-      }),
+        defaultClassNames,
+        { getScrollLeft },
+        {},
+      ),
   );
 
   const getNodeElement = vi.fn((element: HTMLElement) => {
@@ -75,33 +76,39 @@ const createDragAndDropHandler = ({
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (resultNode) {
-      return new NodeElement({
-        classNames: defaultClassNames,
-        getScrollLeft,
-        node: resultNode,
+      return new NodeElement(
+        resultNode,
         treeElement,
-      });
+        defaultClassNames,
+        { getScrollLeft },
+        {},
+      );
     }
     return null;
   });
 
-  const dragAndDropHandler = new DragAndDropHandler({
-    classNames: defaultClassNames,
-    getNodeElement,
-    getNodeElementForNode,
-    getScrollLeft,
-    getTree: getTree ?? vi.fn(() => tree),
-    onCanMove,
-    onCanMoveTo,
-    onDragMove,
-    onDragStop,
-    onIsMoveHandle,
-    openFolderDelay: openFolderDelay,
-    openNode: openNode ?? vi.fn(),
-    refreshElements,
-    treeElement: treeElement,
-    triggerEvent,
-  });
+  const dragAndDropHandler = new DragAndDropHandler(
+    {
+      getNodeElement,
+      getNodeElementForNode,
+      getTree: getTree ?? vi.fn(() => tree),
+      openNode: openNode ?? vi.fn(),
+      refreshElements,
+      triggerEvent,
+    },
+    { getScrollLeft },
+    treeElement,
+    defaultClassNames,
+    {
+      autoEscape: true,
+      onCanMove,
+      onCanMoveTo,
+      onDragMove,
+      onDragStop,
+      onIsMoveHandle,
+      openFolderDelay,
+    },
+  );
 
   return { dragAndDropHandler, refreshElements, treeElement, triggerEvent };
 };

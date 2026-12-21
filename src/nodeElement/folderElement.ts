@@ -1,49 +1,39 @@
 import type { AnimationSpeed } from "../animation";
+import type { ClassNames } from "../classNames";
 import type { FolderIcons } from "../folderOpenState";
 import type { TriggerEvent } from "../methodTypes";
 import type { Node, Position } from "../node";
-import type { NodeElementParams } from "./index";
+import type { NodeElementOptions, NodeElementScroll } from "./index";
 
 import { slideDown, slideUp } from "../animation";
 import { setFolderLiOpenState, setTogglerOpenState } from "../folderOpenState";
 import NodeElement from "./index";
 
-export type RenderChildren = (node: Node) => HTMLUListElement | null;
-
-interface FolderElementParams extends NodeElementParams {
-  icons: FolderIcons;
+// What the folder element calls on the tree. TreeElement passes itself.
+export interface FolderElementTree {
   renderChildren: RenderChildren;
   triggerEvent: TriggerEvent;
 }
 
+export type RenderChildren = (node: Node) => HTMLUListElement | null;
+
 class FolderElement extends NodeElement {
   private icons: FolderIcons;
-  private renderChildren: RenderChildren;
-  private triggerEvent: TriggerEvent;
+  private tree: FolderElementTree;
 
-  constructor({
-    classNames,
-    getScrollLeft,
-    icons,
-    multiSelect,
-    node,
-    renderChildren,
-    tabIndex,
-    treeElement,
-    triggerEvent,
-  }: FolderElementParams) {
-    super({
-      classNames,
-      getScrollLeft,
-      multiSelect,
-      node,
-      tabIndex,
-      treeElement,
-    });
+  constructor(
+    node: Node,
+    treeElement: HTMLElement,
+    classNames: ClassNames,
+    scroll: NodeElementScroll,
+    options: NodeElementOptions,
+    tree: FolderElementTree,
+    icons: FolderIcons,
+  ) {
+    super(node, treeElement, classNames, scroll, options);
 
     this.icons = icons;
-    this.renderChildren = renderChildren;
-    this.triggerEvent = triggerEvent;
+    this.tree = tree;
   }
 
   public async close(
@@ -62,7 +52,7 @@ class FolderElement extends NodeElement {
       this.setElementState(false);
     }
 
-    this.triggerEvent("tree.close", { node: this.node });
+    this.tree.triggerEvent("tree.close", { node: this.node });
   }
 
   public async open(
@@ -81,13 +71,13 @@ class FolderElement extends NodeElement {
       this.setButtonState(true);
 
       // The children are rendered the first time the folder is opened
-      const ul = this.getUl() ?? this.renderChildren(this.node);
+      const ul = this.getUl() ?? this.tree.renderChildren(this.node);
       await this.setUlState(ul, true, slide, animationSpeed);
 
       this.setElementState(true);
     }
 
-    this.triggerEvent("tree.open", { node: this.node });
+    this.tree.triggerEvent("tree.open", { node: this.node });
   }
 
   protected mustShowBorderDropHint(position: Position): boolean {

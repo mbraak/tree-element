@@ -39,12 +39,9 @@ const createScrollParent = (
   const container = getParentWithOverflow(treeElement);
 
   if (container && container.tagName !== "HTML") {
-    return new ContainerScrollParent({
-      container,
-      refreshHitAreas,
-    });
+    return new ContainerScrollParent(container, refreshHitAreas);
   }
-  return new DocumentScrollParent({ refreshHitAreas, treeElement });
+  return new DocumentScrollParent(treeElement, refreshHitAreas);
 };
 
 export default createScrollParent;

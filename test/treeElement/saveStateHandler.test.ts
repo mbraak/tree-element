@@ -40,18 +40,11 @@ const createSaveStateHandler = ({
   removeFromSelection = vi.fn<RemoveFromSelection>(),
   saveState = true,
 }: CreateSaveStateHandlerParams) => {
-  return new SaveStateHandler({
-    addToSelection,
-    getNodeById,
-    getSelectedNodes,
-    getTree,
-    onGetStateFromStorage,
-    onSetStateFromStorage,
-    openNode,
-    refreshElements,
-    removeFromSelection,
-    saveState,
-  });
+  return new SaveStateHandler(
+    { getNodeById, getTree, openNode, refreshElements },
+    { addToSelection, getSelectedNodes, removeFromSelection },
+    { onGetStateFromStorage, onSetStateFromStorage, saveState },
+  );
 };
 
 describe("getNodeIdToBeSelected", () => {

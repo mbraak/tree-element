@@ -63,25 +63,25 @@ const createRenderer = ({
 
   const setNodeElement = vi.fn();
 
-  const renderer = new ElementsRenderer({
-    ariaLabel,
-    ariaLabelledBy,
-    autoEscape,
-    buttonLeft,
-    classNames: defaultClassNames,
-    closedIcon,
-    dragAndDrop,
-    getTree: getTree ?? (() => tree),
-    htmlElement: element,
-    isNodeSelected,
-    multiSelect: false,
-    onCreateLi,
-    openedIcon,
-    rtl,
-    setNodeElement,
-    showEmptyFolder,
-    tabIndex,
-  });
+  const renderer = new ElementsRenderer(
+    { getTree: getTree ?? (() => tree), isNodeSelected, setNodeElement },
+    element,
+    defaultClassNames,
+    {
+      ariaLabel,
+      ariaLabelledBy,
+      autoEscape,
+      buttonLeft,
+      closedIcon,
+      dragAndDrop,
+      multiSelect: false,
+      onCreateLi,
+      openedIcon,
+      rtl,
+      showEmptyFolder,
+      tabIndex,
+    },
+  );
 
   return { element, renderer, setNodeElement, tree };
 };

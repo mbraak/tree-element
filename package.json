@@ -88,7 +88,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "axe-core": "^4.14.1",
     "babel-plugin-istanbul": "^8.0.0",
-    "babel-plugin-prefix-private-members": "^0.3.1",
+    "babel-plugin-prefix-private-members": "^0.4.1",
     "eslint": "^10.17.0",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-compat": "^7.0.2",

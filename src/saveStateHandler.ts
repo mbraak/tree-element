@@ -8,7 +8,7 @@ import type {
   RemoveFromSelection,
 } from "./methodTypes";
 import type { Node, NodeId } from "./node";
-import type { OnGetStateFromStorage, OnSetStateFromStorage } from "./options";
+import type { TreeElementOptions } from "./options";
 
 import { isInt } from "./util";
 
@@ -17,53 +17,40 @@ export interface SavedState {
   selected_node?: NodeId[];
 }
 
-interface SaveStateHandlerParams {
+// The options the handler reads: TreeElement passes its options object.
+export type SaveStateHandlerOptions = Pick<
+  TreeElementOptions,
+  "onGetStateFromStorage" | "onSetStateFromStorage" | "saveState"
+>;
+
+// What the handler calls on the selection: the SelectNodeHandler.
+export interface SaveStateHandlerSelection {
   addToSelection: AddToSelection;
-  getNodeById: GetNodeById;
   getSelectedNodes: GetSelectedNodes;
+  removeFromSelection: RemoveFromSelection;
+}
+
+// What the handler calls on the tree. TreeElement passes itself.
+export interface SaveStateHandlerTree {
+  getNodeById: GetNodeById;
   getTree: GetTree;
-  onGetStateFromStorage?: OnGetStateFromStorage;
-  onSetStateFromStorage?: OnSetStateFromStorage;
   openNode: OpenNode;
   refreshElements: RefreshElements;
-  removeFromSelection: RemoveFromSelection;
-  saveState: boolean | string;
 }
 
 export default class SaveStateHandler {
-  private addToSelection: AddToSelection;
-  private getNodeById: GetNodeById;
-  private getSelectedNodes: GetSelectedNodes;
-  private getTree: GetTree;
-  private onGetStateFromStorage?: OnGetStateFromStorage;
-  private onSetStateFromStorage?: OnSetStateFromStorage;
-  private openNode: OpenNode;
-  private refreshElements: RefreshElements;
-  private removeFromSelection: RemoveFromSelection;
-  private saveStateOption: boolean | string;
+  private options: SaveStateHandlerOptions;
+  private selection: SaveStateHandlerSelection;
+  private tree: SaveStateHandlerTree;
 
-  constructor({
-    addToSelection,
-    getNodeById,
-    getSelectedNodes,
-    getTree,
-    onGetStateFromStorage,
-    onSetStateFromStorage,
-    openNode,
-    refreshElements,
-    removeFromSelection,
-    saveState,
-  }: SaveStateHandlerParams) {
-    this.addToSelection = addToSelection;
-    this.getNodeById = getNodeById;
-    this.getSelectedNodes = getSelectedNodes;
-    this.getTree = getTree;
-    this.onGetStateFromStorage = onGetStateFromStorage;
-    this.onSetStateFromStorage = onSetStateFromStorage;
-    this.openNode = openNode;
-    this.refreshElements = refreshElements;
-    this.removeFromSelection = removeFromSelection;
-    this.saveStateOption = saveState;
+  constructor(
+    tree: SaveStateHandlerTree,
+    selection: SaveStateHandlerSelection,
+    options: SaveStateHandlerOptions,
+  ) {
+    this.tree = tree;
+    this.selection = selection;
+    this.options = options;
   }
 
   public getNodeIdToBeSelected(): NodeId | null {
@@ -77,7 +64,7 @@ export default class SaveStateHandler {
     const getOpenNodeIds = (): NodeId[] => {
       const openNodes: NodeId[] = [];
 
-      this.getTree()?.iterate((node: Node) => {
+      this.tree.getTree()?.iterate((node: Node) => {
         if (node.is_open && node.id != null && node.hasChildren()) {
           openNodes.push(node.id);
         }
@@ -90,7 +77,7 @@ export default class SaveStateHandler {
     const getSelectedNodeIds = (): NodeId[] => {
       const selectedNodeIds: NodeId[] = [];
 
-      for (const node of this.getSelectedNodes()) {
+      for (const node of this.selection.getSelectedNodes()) {
         if (node.id != null) {
           selectedNodeIds.push(node.id);
         }
@@ -106,7 +93,7 @@ export default class SaveStateHandler {
   }
 
   public getStateFromStorage(): null | SavedState {
-    if (!this.saveStateOption) {
+    if (!this.options.saveState) {
       return null;
     }
 
@@ -116,14 +103,14 @@ export default class SaveStateHandler {
   }
 
   public saveState(): void {
-    if (!this.saveStateOption) {
+    if (!this.options.saveState) {
       return;
     }
 
     const state = JSON.stringify(this.getState());
 
-    if (this.onSetStateFromStorage) {
-      this.onSetStateFromStorage(state);
+    if (this.options.onSetStateFromStorage) {
+      this.options.onSetStateFromStorage(state);
     } else {
       localStorage.setItem(this.getKeyName(), state);
     }
@@ -160,14 +147,14 @@ export default class SaveStateHandler {
       const newNodesIds = [];
 
       for (const nodeId of nodeIds) {
-        const node = this.getNodeById(nodeId);
+        const node = this.tree.getNodeById(nodeId);
 
         if (node) {
           if (!node.is_loading) {
             if (node.load_on_demand) {
               await loadAndOpenNode(node);
             } else {
-              await this.openNode(node, false);
+              await this.tree.openNode(node, false);
             }
           }
         } else {
@@ -178,12 +165,12 @@ export default class SaveStateHandler {
       nodeIds = newNodesIds;
 
       if (state.selected_node && this.selectInitialNodes(state.selected_node)) {
-        this.refreshElements(null);
+        this.tree.refreshElements(null);
       }
     };
 
     const loadAndOpenNode = async (node: Node) => {
-      await this.openNode(node, false);
+      await this.tree.openNode(node, false);
       await openNodes();
     };
 
@@ -191,14 +178,14 @@ export default class SaveStateHandler {
   }
 
   private getKeyName(): string {
-    return typeof this.saveStateOption === "string"
-      ? this.saveStateOption
+    return typeof this.options.saveState === "string"
+      ? this.options.saveState
       : "tree";
   }
 
   private loadFromStorage(): null | string {
-    return this.onGetStateFromStorage
-      ? this.onGetStateFromStorage()
+    return this.options.onGetStateFromStorage
+      ? this.options.onGetStateFromStorage()
       : localStorage.getItem(this.getKeyName());
   }
 
@@ -206,7 +193,7 @@ export default class SaveStateHandler {
     let mustLoadOnDemand = false;
 
     for (const nodeId of nodeIds) {
-      const node = this.getNodeById(nodeId);
+      const node = this.tree.getNodeById(nodeId);
 
       if (node) {
         if (node.load_on_demand) {
@@ -233,10 +220,10 @@ export default class SaveStateHandler {
   }
 
   private resetSelection(): void {
-    const selectedNodes = this.getSelectedNodes();
+    const selectedNodes = this.selection.getSelectedNodes();
 
     for (const node of selectedNodes) {
-      this.removeFromSelection(node);
+      this.selection.removeFromSelection(node);
     }
   }
 
@@ -245,13 +232,13 @@ export default class SaveStateHandler {
     let isNodeSelected = false;
 
     for (const nodeId of nodeIds) {
-      const node = this.getNodeById(nodeId);
+      const node = this.tree.getNodeById(nodeId);
 
       if (!node) {
         continue;
       }
 
-      this.addToSelection(node);
+      this.selection.addToSelection(node);
       isNodeSelected = true;
     }
 

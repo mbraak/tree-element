@@ -23,10 +23,10 @@ describe("checkHorizontalScrolling", () => {
       y: 10,
     });
 
-    const containerScrollParent = new ContainerScrollParent({
+    const containerScrollParent = new ContainerScrollParent(
       container,
       refreshHitAreas,
-    });
+    );
 
     containerScrollParent.checkHorizontalScrolling(20);
 
@@ -57,10 +57,10 @@ describe("checkHorizontalScrolling", () => {
       y: 10,
     });
 
-    const containerScrollParent = new ContainerScrollParent({
+    const containerScrollParent = new ContainerScrollParent(
       container,
       refreshHitAreas,
-    });
+    );
 
     containerScrollParent.checkHorizontalScrolling(20);
 
@@ -102,10 +102,10 @@ describe("checkVerticalScrolling", () => {
       y: 10,
     });
 
-    const containerScrollParent = new ContainerScrollParent({
+    const containerScrollParent = new ContainerScrollParent(
       container,
       refreshHitAreas,
-    });
+    );
 
     containerScrollParent.checkVerticalScrolling(9);
 
@@ -136,10 +136,10 @@ describe("checkVerticalScrolling", () => {
       y: 10,
     });
 
-    const containerScrollParent = new ContainerScrollParent({
+    const containerScrollParent = new ContainerScrollParent(
       container,
       refreshHitAreas,
-    });
+    );
 
     containerScrollParent.checkVerticalScrolling(9);
 

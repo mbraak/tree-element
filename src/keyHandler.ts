@@ -11,19 +11,29 @@ import type {
   TriggerEvent,
 } from "./methodTypes";
 import type { Node } from "./node";
+import type { TreeElementOptions } from "./options";
 
-interface KeyHandlerParams {
+// The options the key handler reads: TreeElement passes its options object.
+export type KeyHandlerOptions = Pick<
+  TreeElementOptions,
+  "keyboardSupport" | "multiSelect"
+>;
+
+// What the key handler calls on the selection: the SelectNodeHandler.
+export interface KeyHandlerSelection {
+  selectSingleNode: SelectNode;
+  toggleNodeInSelection: ToggleNodeInSelection;
+}
+
+// What the key handler calls on the tree. TreeElement passes itself.
+export interface KeyHandlerTree {
   closeNode: CloseNode;
   focusNode: FocusNode;
   getActiveNode: GetActiveNode;
   getFocusedNode: GetFocusedNode;
   getSelectedNode: GetSelectedNode;
   getTree: GetTree;
-  keyboardSupport: boolean;
-  multiSelect: boolean;
   openNode: OpenNode;
-  selectNode: SelectNode;
-  toggleNodeInSelection: ToggleNodeInSelection;
   triggerEvent: TriggerEvent;
 }
 
@@ -33,46 +43,23 @@ interface KeyHandlerParams {
  */
 
 export default class KeyHandler {
-  private closeNode: CloseNode;
-  private focusNode: FocusNode;
-  private getActiveNode: GetActiveNode;
-  private getFocusedNode: GetFocusedNode;
-  private getSelectedNode: GetSelectedNode;
-  private getTree: GetTree;
-
+  // Whether the keydown listener is added. setKeyboardSupport changes it.
   private keyboardSupport: boolean;
-  private multiSelect: boolean;
-  private openNode: OpenNode;
-  private originalSelectNode: SelectNode;
-  private toggleNodeInSelection: ToggleNodeInSelection;
-  private triggerEvent: TriggerEvent;
+  private options: KeyHandlerOptions;
+  private selection: KeyHandlerSelection;
+  private tree: KeyHandlerTree;
 
-  constructor({
-    closeNode,
-    focusNode,
-    getActiveNode,
-    getFocusedNode,
-    getSelectedNode,
-    getTree,
-    keyboardSupport,
-    multiSelect,
-    openNode,
-    selectNode,
-    toggleNodeInSelection,
-    triggerEvent,
-  }: KeyHandlerParams) {
-    this.closeNode = closeNode;
-    this.focusNode = focusNode;
-    this.getActiveNode = getActiveNode;
-    this.getFocusedNode = getFocusedNode;
-    this.getSelectedNode = getSelectedNode;
-    this.getTree = getTree;
+  constructor(
+    tree: KeyHandlerTree,
+    selection: KeyHandlerSelection,
+    options: KeyHandlerOptions,
+  ) {
+    const keyboardSupport = options.keyboardSupport;
+
+    this.tree = tree;
+    this.selection = selection;
     this.keyboardSupport = keyboardSupport;
-    this.multiSelect = multiSelect;
-    this.openNode = openNode;
-    this.originalSelectNode = selectNode;
-    this.toggleNodeInSelection = toggleNodeInSelection;
-    this.triggerEvent = triggerEvent;
+    this.options = options;
 
     if (keyboardSupport) {
       document.addEventListener("keydown", this.handleKeyDown);
@@ -108,21 +95,18 @@ export default class KeyHandler {
     }
   }
 
-  // Change multiSelect after construction
-  public setMultiSelect(multiSelect: boolean): void {
-    this.multiSelect = multiSelect;
-  }
-
   // Activate the node, for example to open its edit page.
   private activate(node: Node, originalEvent: KeyboardEvent): boolean {
-    this.triggerEvent("tree.activate", { node, originalEvent });
+    this.tree.triggerEvent("tree.activate", { node, originalEvent });
     return true;
   }
 
   // No node is selected. These keys select the focused node, which is
   // usually the first node, see TreeElement.updateTabStop.
   private getCurrentNode(): Node | null {
-    return this.multiSelect ? this.getActiveNode() : this.getSelectedNode();
+    return this.options.multiSelect
+      ? this.tree.getActiveNode()
+      : this.tree.getSelectedNode();
   }
 
   // Move to the node: select it, or with multiSelect focus it.
@@ -132,10 +116,10 @@ export default class KeyHandler {
       return false;
     }
 
-    if (this.multiSelect) {
-      this.focusNode(node);
+    if (this.options.multiSelect) {
+      this.tree.focusNode(node);
     } else {
-      this.originalSelectNode(node);
+      this.selection.selectSingleNode(node);
     }
 
     return true;
@@ -172,7 +156,7 @@ export default class KeyHandler {
   }
 
   private handleKeyDown = (e: KeyboardEvent): void => {
-    const focusedNode = this.getFocusedNode();
+    const focusedNode = this.tree.getFocusedNode();
 
     if (!focusedNode) {
       return;
@@ -182,30 +166,30 @@ export default class KeyHandler {
 
     switch (e.key) {
       case " ": {
-        isKeyHandled = this.multiSelect
+        isKeyHandled = this.options.multiSelect
           ? this.toggle(focusedNode)
           : this.handleKey(e.key, focusedNode);
         break;
       }
 
       case "End": {
-        isKeyHandled = this.goToNode(this.getTree()?.getLastChild());
+        isKeyHandled = this.goToNode(this.tree.getTree()?.getLastChild());
         break;
       }
 
       case "Enter": {
         // Without a selected node, activate the focused node
         isKeyHandled = this.activate(
-          this.multiSelect
+          this.options.multiSelect
             ? focusedNode
-            : (this.getSelectedNode() ?? focusedNode),
+            : (this.tree.getSelectedNode() ?? focusedNode),
           e,
         );
         break;
       }
 
       case "Home": {
-        isKeyHandled = this.goToNode(this.getTree()?.children[0]);
+        isKeyHandled = this.goToNode(this.tree.getTree()?.children[0]);
         break;
       }
 
@@ -243,7 +227,7 @@ export default class KeyHandler {
 
     if (currentNode.isFolder() && currentNode.is_open) {
       // Left on an open node closes the node
-      void this.closeNode(currentNode);
+      void this.tree.closeNode(currentNode);
       return true;
     }
     // Left on a closed or end node moves focus to the node's parent
@@ -260,14 +244,14 @@ export default class KeyHandler {
         return this.goToNode(currentNode.getNextVisibleNode());
       }
       // Right expands a closed node
-      void this.openNode(currentNode);
+      void this.tree.openNode(currentNode);
       return true;
     }
     return false;
   }
 
   private toggle(node: Node): boolean {
-    this.toggleNodeInSelection(node);
+    this.selection.toggleNodeInSelection(node);
     return true;
   }
 }

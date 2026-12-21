@@ -14,7 +14,8 @@ caller of the library.
 This checks the public API of TreeElement and Node on the debug bundle, which
 is the production bundle before terser: every public member declared in the
 source must be there under its own name, and nothing else may be left without
-the prefix.
+the prefix. Methods tagged `@hidden` or `@internal` are not public API and must
+be prefixed too.
 
 The debug bundle is built by `pnpm build-debug`, which `pnpm vitest` runs
 first.
@@ -36,6 +37,13 @@ const isPublic = (node: ts.HasModifiers): boolean =>
         modifier.kind === ts.SyntaxKind.ProtectedKeyword
       ),
   );
+
+// A member tagged `@hidden` or `@internal` is public in the source only so
+// that the library's own files can use it, and the plugin renames it.
+const isHidden = (node: ts.Node): boolean =>
+  ts
+    .getJSDocTags(node)
+    .some((tag) => ["hidden", "internal"].includes(tag.tagName.text));
 
 const findClass = (
   sourceFile: ts.SourceFile,
@@ -95,10 +103,15 @@ const getPublicApi = (file: string, className: string): PublicApi => {
       continue;
     }
 
-    if (ts.isMethodDeclaration(member)) {
-      api.methods.push(name.text);
-    } else if (ts.isPropertyDeclaration(member)) {
+    // A hidden field keeps its name: Node.getData enumerates the fields of
+    // a node, so the plugin leaves the fields of Node alone. Hidden methods
+    // and accessors are renamed.
+    if (ts.isPropertyDeclaration(member)) {
       api.properties.push(name.text);
+    } else if (isHidden(member)) {
+      // Not public API.
+    } else if (ts.isMethodDeclaration(member)) {
+      api.methods.push(name.text);
     } else if (ts.isAccessor(member)) {
       api.accessors.push(name.text);
     }

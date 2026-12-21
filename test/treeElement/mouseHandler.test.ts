@@ -1,6 +1,5 @@
 import type { TriggerEvent } from "treeElement/methodTypes";
 import type {
-  GetMouseDelay,
   GetNode,
   MouseCapture,
   MouseStart,
@@ -15,7 +14,6 @@ import defaultClassNames from "../support/classNames";
 
 interface CreateMouseHandlerParams {
   element: HTMLElement;
-  getMouseDelay?: GetMouseDelay;
   getNode?: GetNode;
   onClickButton?: (node: Node) => Promise<void>;
   onClickTitle?: (node: Node) => void;
@@ -23,13 +21,13 @@ interface CreateMouseHandlerParams {
   onMouseDrag?: (positionInfo: PositionInfo) => void;
   onMouseStart?: MouseStart;
   onMouseStop?: (positionInfo: PositionInfo) => void;
+  startDndDelay?: number;
   triggerEvent?: TriggerEvent;
   useContextMenu?: boolean;
 }
 
 const createMouseHandler = ({
   element,
-  getMouseDelay = vi.fn(() => 0),
   getNode = vi.fn(),
   onClickButton = vi.fn(),
   onClickTitle = vi.fn(),
@@ -37,23 +35,25 @@ const createMouseHandler = ({
   onMouseDrag = vi.fn(),
   onMouseStart = vi.fn(),
   onMouseStop = vi.fn(),
+  startDndDelay = 0,
   triggerEvent = vi.fn(),
   useContextMenu = true,
 }: CreateMouseHandlerParams) => {
-  const mouseHandler = new MouseHandler({
-    classNames: defaultClassNames,
+  const mouseHandler = new MouseHandler(
+    {
+      clickTitle: onClickTitle,
+      getNode,
+      mouseCapture: onMouseCapture,
+      mouseDrag: onMouseDrag,
+      mouseStart: onMouseStart,
+      mouseStop: onMouseStop,
+      toggle: onClickButton,
+      triggerEvent,
+    },
     element,
-    getMouseDelay,
-    getNode,
-    onClickButton,
-    onClickTitle,
-    onMouseCapture,
-    onMouseDrag,
-    onMouseStart,
-    onMouseStop,
-    triggerEvent,
-    useContextMenu,
-  });
+    defaultClassNames,
+    { startDndDelay, useContextMenu },
+  );
 
   // A drag adds listeners to the document. Remove them after the test, so that
   // the handler of an earlier test can't react to the events of a later one.
@@ -590,16 +590,15 @@ describe("mouseMove", () => {
       return element === nodeElement ? node : null;
     });
 
-    const getMouseDelay = vi.fn(() => 1000);
     const onMouseCapture = vi.fn(() => true);
     const onMouseStart = vi.fn(() => true);
 
     createMouseHandler({
       element: nodeElement,
-      getMouseDelay,
       getNode,
       onMouseCapture,
       onMouseStart,
+      startDndDelay: 1000,
     });
 
     nodeElement.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
@@ -636,16 +635,15 @@ describe("mouseMove", () => {
       return element === nodeElement ? node : null;
     });
 
-    const getMouseDelay = vi.fn(() => 1000);
     const onMouseCapture = vi.fn(() => true);
     const onMouseStart = vi.fn(() => true);
 
     createMouseHandler({
       element: nodeElement,
-      getMouseDelay,
       getNode,
       onMouseCapture,
       onMouseStart,
+      startDndDelay: 1000,
     });
 
     nodeElement.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
@@ -679,13 +677,13 @@ describe("mouseMove", () => {
 });
 
 const createDragHandler = ({
-  getMouseDelay = () => 0,
   onMouseCapture = vi.fn<MouseCapture>(() => true),
   onMouseStart = vi.fn<MouseStart>(() => true),
+  startDndDelay = 0,
 }: {
-  getMouseDelay?: GetMouseDelay;
   onMouseCapture?: MouseCapture;
   onMouseStart?: MouseStart;
+  startDndDelay?: number;
 } = {}) => {
   const element = document.createElement("div");
   document.body.append(element);
@@ -695,11 +693,11 @@ const createDragHandler = ({
 
   const mouseHandler = createMouseHandler({
     element,
-    getMouseDelay,
     onMouseCapture,
     onMouseDrag,
     onMouseStart,
     onMouseStop,
+    startDndDelay,
   });
 
   return {
@@ -851,7 +849,7 @@ describe("dragging", () => {
     vi.useFakeTimers();
 
     const { element, onMouseStart } = createDragHandler({
-      getMouseDelay: () => 1000,
+      startDndDelay: 1000,
     });
 
     dispatchMouseEvent(element, "mousedown");
