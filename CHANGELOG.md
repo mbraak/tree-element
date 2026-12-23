@@ -6,9 +6,15 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+### Changed
+
+- The bundle `tree_element.js` is 11% smaller: 33.8 kB instead of 38.2 kB, or
+  11.0 kB instead of 12.7 kB with gzip.
+
 ### Removed
 
 - The `refreshHitAreas` method. It's not part of the public API.
+- The `initFromData` method of `Node`. It's not part of the public API.
 
 ### Fixed
 

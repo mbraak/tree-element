@@ -32,12 +32,8 @@ export const generateHitPositions = (
 
   const handleAfterOpenFolder = (node: Node, nextNode: Node | null) => {
     // Not called for the current node: handleOpenFolder stops iterating there
-    if (nextNode === currentNode) {
-      // Dropping the current node after this folder would leave it where it is
-      addHitPosition(node, null, lastTop);
-    } else {
-      addHitPosition(node, "after", lastTop);
-    }
+    // Dropping the current node after this folder would leave it where it is
+    addHitPosition(node, nextNode === currentNode ? null : "after", lastTop);
   };
 
   const handleClosedFolder = (
@@ -73,19 +69,17 @@ export const generateHitPositions = (
   ) => {
     const top = getOffsetTop(element);
 
-    if (node === currentNode) {
-      // Cannot move inside current item
-      addHitPosition(node, null, top);
-    } else {
-      addHitPosition(node, "inside", top);
-    }
+    const isCurrentNode = node === currentNode;
 
-    if (nextNode === currentNode || node === currentNode) {
-      // Cannot move before or after current item
-      addHitPosition(node, null, top);
-    } else {
-      addHitPosition(node, "after", top);
-    }
+    // Cannot move inside current item
+    addHitPosition(node, isCurrentNode ? null : "inside", top);
+
+    // Cannot move before or after current item
+    addHitPosition(
+      node,
+      isCurrentNode || nextNode === currentNode ? null : "after",
+      top,
+    );
   };
 
   const handleOpenFolder = (node: Node, element: HTMLElement) => {

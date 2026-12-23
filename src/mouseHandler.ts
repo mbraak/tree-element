@@ -37,9 +37,9 @@ interface ClickTarget {
 }
 
 class MouseHandler {
+  // Aborting removes the listeners on the element
+  private abortController: AbortController;
   private classNames: ClassNames;
-  private element: HTMLElement;
-
   private isMouseDelayMet: boolean;
 
   private isMouseStarted: boolean;
@@ -49,8 +49,6 @@ class MouseHandler {
   private mouseDownInfo: null | PositionInfo;
   private options: MouseHandlerOptions;
   private tree: MouseHandlerTree;
-  // As it was when the listeners were added, so that deinit removes them.
-  private useContextMenu: boolean;
 
   constructor(
     tree: MouseHandlerTree,
@@ -58,25 +56,28 @@ class MouseHandler {
     classNames: ClassNames,
     options: MouseHandlerOptions,
   ) {
-    const useContextMenu = options.useContextMenu;
-
+    this.abortController = new AbortController();
     this.classNames = classNames;
-    this.element = element;
     this.options = options;
     this.tree = tree;
-    this.useContextMenu = useContextMenu;
 
-    element.addEventListener("click", this.handleClick);
-    element.addEventListener("dblclick", this.handleDblclick);
+    const { signal } = this.abortController;
+
+    element.addEventListener("click", this.handleClick, { signal });
+    element.addEventListener("dblclick", this.handleDblclick, { signal });
     element.addEventListener("mousedown", this.mouseDown, {
       passive: false,
+      signal,
     });
     element.addEventListener("touchstart", this.touchStart, {
       passive: false,
+      signal,
     });
 
-    if (useContextMenu) {
-      element.addEventListener("contextmenu", this.handleContextmenu);
+    if (options.useContextMenu) {
+      element.addEventListener("contextmenu", this.handleContextmenu, {
+        signal,
+      });
     }
 
     this.isMouseStarted = false;
@@ -85,15 +86,7 @@ class MouseHandler {
     this.mouseDownInfo = null;
   }
   public deinit(): void {
-    this.element.removeEventListener("click", this.handleClick);
-    this.element.removeEventListener("dblclick", this.handleDblclick);
-
-    if (this.useContextMenu) {
-      this.element.removeEventListener("contextmenu", this.handleContextmenu);
-    }
-
-    this.element.removeEventListener("mousedown", this.mouseDown);
-    this.element.removeEventListener("touchstart", this.touchStart);
+    this.abortController.abort();
     this.removeMouseMoveEventListeners();
   }
   private getClickTarget(element: HTMLElement): ClickTarget | null {

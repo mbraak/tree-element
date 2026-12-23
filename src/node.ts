@@ -122,16 +122,7 @@ export class Node {
    * @group Changing the tree
    */
   public addAfter(nodeInfo: NodeData): Node | null {
-    if (this.parent) {
-      const node = this.createNode(nodeInfo);
-
-      const childIndex = this.parent.getChildIndex(this);
-      this.parent.addChildAtPosition(node, childIndex + 1);
-
-      node.loadChildrenFromData(nodeInfo);
-      return node;
-    }
-    return null;
+    return this.addSibling(nodeInfo, 1);
   }
 
   /**
@@ -141,16 +132,7 @@ export class Node {
    * @group Changing the tree
    */
   public addBefore(nodeInfo: NodeData): Node | null {
-    if (this.parent) {
-      const node = this.createNode(nodeInfo);
-
-      const childIndex = this.parent.getChildIndex(this);
-      this.parent.addChildAtPosition(node, childIndex);
-
-      node.loadChildrenFromData(nodeInfo);
-      return node;
-    }
-    return null;
+    return this.addSibling(nodeInfo, 0);
   }
 
   /**
@@ -369,13 +351,7 @@ export class Node {
    * @group Moving around the tree
    */
   public getNextSibling(): Node | null {
-    if (this.parent) {
-      const nextIndex = this.parent.getChildIndex(this) + 1;
-      return nextIndex < this.parent.children.length
-        ? (this.parent.children[nextIndex] ?? null)
-        : null;
-    }
-    return null;
+    return this.parent?.children[this.parent.getChildIndex(this) + 1] ?? null;
   }
 
   /**
@@ -385,20 +361,8 @@ export class Node {
    * @group Moving around the tree
    */
   public getNextVisibleNode(): Node | null {
-    if (this.hasChildren() && this.is_open) {
-      // First child
-      return this.children[0] ?? null;
-    }
-    if (this.parent) {
-      const nextSibling = this.getNextSibling();
-      if (nextSibling) {
-        // Next sibling
-        return nextSibling;
-      }
-      // Next node of parent
-      return this.parent.getNextNode(false);
-    }
-    return null;
+    // Only an open folder has visible children
+    return this.getNextNode(Boolean(this.is_open));
   }
 
   /**
@@ -448,7 +412,7 @@ export class Node {
    * @group Searching
    */
   public getNodeByNameMustExist(name: string): Node {
-    const node = this.getNodeByCallback((n: Node) => n.name === name);
+    const node = this.getNodeByName(name);
 
     if (!node) {
       throw new Error(`Node with name ${name} not found`);
@@ -474,14 +438,7 @@ export class Node {
    */
   public getParent(): Node | null {
     // Return parent except if it is the root node
-    if (!this.parent) {
-      return null;
-    }
-    if (this.parent.parent) {
-      return this.parent;
-    }
-    // Root node -> null
-    return null;
+    return this.parent?.parent ? this.parent : null;
   }
 
   /**
@@ -510,13 +467,7 @@ export class Node {
    * @group Moving around the tree
    */
   public getPreviousSibling(): Node | null {
-    if (this.parent) {
-      const previousIndex = this.parent.getChildIndex(this) - 1;
-      return previousIndex >= 0
-        ? (this.parent.children[previousIndex] ?? null)
-        : null;
-    }
-    return null;
+    return this.parent?.children[this.parent.getChildIndex(this) - 1] ?? null;
   }
 
   /**
@@ -549,31 +500,6 @@ export class Node {
    */
   public hasChildren(): boolean {
     return this.children.length !== 0;
-  }
-
-  /**
-   * Init Node from data without making it the root of the tree.
-   *
-   * @hidden
-   */
-  public initFromData(data: NodeData): void {
-    const addNode = (nodeData: NodeData): void => {
-      this.setData(nodeData);
-
-      if (isNodeRecordWithChildren(nodeData) && nodeData.children.length) {
-        addChildren(nodeData.children);
-      }
-    };
-
-    const addChildren = (childrenData: NodeData[]): void => {
-      for (const child of childrenData) {
-        const node = this.createNode();
-        node.initFromData(child);
-        this.addChild(node);
-      }
-    };
-
-    addNode(data);
   }
 
   /**
@@ -672,22 +598,13 @@ export class Node {
     movedNode.parent.doRemoveChild(movedNode);
 
     switch (position) {
-      case "after": {
-        if (targetNode.parent) {
-          targetNode.parent.addChildAtPosition(
-            movedNode,
-            targetNode.parent.getChildIndex(targetNode) + 1,
-          );
-          return true;
-        }
-        return false;
-      }
-
+      case "after":
       case "before": {
         if (targetNode.parent) {
           targetNode.parent.addChildAtPosition(
             movedNode,
-            targetNode.parent.getChildIndex(targetNode),
+            targetNode.parent.getChildIndex(targetNode) +
+              (position === "after" ? 1 : 0),
           );
           return true;
         }
@@ -797,6 +714,22 @@ export class Node {
         }
       }
     }
+  }
+
+  // Add a sibling at this offset from the node: 0 is before, 1 is after
+  private addSibling(nodeInfo: NodeData, offset: number): Node | null {
+    if (!this.parent) {
+      return null;
+    }
+
+    const node = this.createNode(nodeInfo);
+    this.parent.addChildAtPosition(
+      node,
+      this.parent.getChildIndex(this) + offset,
+    );
+
+    node.loadChildrenFromData(nodeInfo);
+    return node;
   }
 
   private createNode(nodeData?: NodeData): Node {

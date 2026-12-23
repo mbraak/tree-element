@@ -56,9 +56,7 @@ export default class SelectNodeHandler {
   }
 
   public getSelectedNode(): Node | null {
-    const selectedNodes = this.getSelectedNodes();
-
-    return selectedNodes.length ? (selectedNodes[0] ?? null) : null;
+    return this.getSelectedNodes()[0] ?? null;
   }
 
   public getSelectedNodes(): Node[] {
@@ -79,22 +77,7 @@ export default class SelectNodeHandler {
   }
 
   public getSelectedNodesUnder(parent: Node): Node[] {
-    if (this.selectedSingleNode) {
-      return parent.isParentOf(this.selectedSingleNode)
-        ? [this.selectedSingleNode]
-        : [];
-    }
-
-    const selectedNodes: Node[] = [];
-
-    this.selectedNodes.forEach((id) => {
-      const node = this.tree.getNodeById(id);
-      if (node && parent.isParentOf(node)) {
-        selectedNodes.push(node);
-      }
-    });
-
-    return selectedNodes;
+    return this.getSelectedNodes().filter((node) => parent.isParentOf(node));
   }
 
   public isNodeSelected(node: Node): boolean {
