@@ -3298,7 +3298,7 @@ var TreeElement = (function () {
 
     /**
      * Returns the root node. It is not rendered, and its `children` are the
-     * top-level nodes. Also available as the `tree` property.
+     * top-level nodes.
      *
      * @group Finding nodes
      */
