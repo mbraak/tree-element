@@ -61,21 +61,8 @@ const iterateVisibleNodes = (
       return;
     }
 
-    const childrenLength = node.children.length;
-    for (const i of node.children.keys()) {
-      const child = node.children[i];
-
-      if (child) {
-        if (i === childrenLength - 1) {
-          iterate(child, null);
-        } else {
-          const nextChild = node.children[i + 1];
-
-          if (nextChild) {
-            iterate(child, nextChild);
-          }
-        }
-      }
+    for (const [i, child] of node.children.entries()) {
+      iterate(child, node.children[i + 1] ?? null);
     }
 
     if (node.is_open && element) {

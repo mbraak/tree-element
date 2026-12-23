@@ -15,8 +15,10 @@ export default class ScrollHandler {
   }
 
   public checkScrolling(positionInfo: PositionInfo): void {
-    this.checkVerticalScrolling(positionInfo);
-    this.checkHorizontalScrolling(positionInfo);
+    const scrollParent = this.getScrollParent();
+
+    scrollParent.checkVerticalScrolling(positionInfo.pageY);
+    scrollParent.checkHorizontalScrolling(positionInfo.pageX);
   }
 
   public getScrollLeft(): number {
@@ -29,14 +31,6 @@ export default class ScrollHandler {
 
   public stopScrolling() {
     this.getScrollParent().stopScrolling();
-  }
-
-  private checkHorizontalScrolling(positionInfo: PositionInfo): void {
-    this.getScrollParent().checkHorizontalScrolling(positionInfo.pageX);
-  }
-
-  private checkVerticalScrolling(positionInfo: PositionInfo): void {
-    this.getScrollParent().checkVerticalScrolling(positionInfo.pageY);
   }
 
   private getScrollParent(): ScrollParent {

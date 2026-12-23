@@ -12,5 +12,5 @@ export const getBanner = () => {
   };
 
   const banner = template(headerTemplate)(data);
-  return `/*\n${banner}\n*/`;
+  return `/*! ${banner.trim()} */`;
 };

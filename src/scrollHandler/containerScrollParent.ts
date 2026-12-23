@@ -10,13 +10,6 @@ export default class ContainerScrollParent extends ScrollParent {
   private scrollParentBottom?: number;
   private scrollParentTop?: number;
 
-  public stopScrolling() {
-    super.stopScrolling();
-
-    this.horizontalScrollDirection = undefined;
-    this.verticalScrollDirection = undefined;
-  }
-
   protected getNewHorizontalScrollDirection(
     pageX: number,
   ): HorizontalScrollDirection | undefined {

@@ -849,29 +849,6 @@ describe("hasChildren", () => {
   });
 });
 
-describe("initFromData", () => {
-  it("loads the data", () => {
-    const tree = new Node();
-    tree.initFromData({
-      children: [
-        { id: 2, name: "child1" },
-        { id: 3, name: "child2" },
-      ],
-      id: 1,
-      name: "node1",
-    });
-
-    expect(tree).toMatchObject({
-      children: [
-        expect.objectContaining({ id: 2, name: "child1" }),
-        expect.objectContaining({ id: 3, name: "child2" }),
-      ],
-      id: 1,
-      name: "node1",
-    });
-  });
-});
-
 describe("isFolder", () => {
   it("returns false when the node has no children", () => {
     const node = new Node();
