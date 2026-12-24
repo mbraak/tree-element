@@ -1,7 +1,7 @@
 import type { Node } from "treeElement/node";
 import type { TreeElementOptions } from "treeElement/options";
 
-import { screen } from "@testing-library/dom";
+import { fireEvent, screen } from "@testing-library/dom";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -373,6 +373,40 @@ describe("methods", () => {
       tree.deinit();
 
       expect(htmlElement).toBeEmptyDOMElement();
+    });
+
+    it("stops autoscroll when a node is being dragged near the edge", () => {
+      vi.useFakeTimers();
+
+      // Jsdom doesn't implement scrollBy
+      const scrollBy = vi.fn<() => void>();
+      document.documentElement.scrollBy = scrollBy;
+
+      try {
+        const tree = createTreeElement({
+          data: exampleData,
+          dragAndDrop: true,
+          startDndDelay: 0,
+        });
+
+        fireEvent.mouseDown(screen.getByText("node1"), { button: 0 });
+        fireEvent.mouseMove(screen.getByText("node1"), {
+          clientX: 5,
+          clientY: 5,
+        });
+        vi.advanceTimersByTime(50);
+
+        // Vertically and horizontally
+        expect(scrollBy).toHaveBeenCalledTimes(2);
+
+        tree.deinit();
+        vi.advanceTimersByTime(500);
+
+        expect(scrollBy).toHaveBeenCalledTimes(2);
+      } finally {
+        Reflect.deleteProperty(document.documentElement, "scrollBy");
+        vi.useRealTimers();
+      }
     });
   });
 

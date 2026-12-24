@@ -290,6 +290,7 @@ export default class TreeElement {
     this.dataLoader.deinit();
     this.keyHandler.deinit();
     this.mouseHandler.deinit();
+    this.scrollHandler.stopScrolling();
     this.htmlElement.removeEventListener("focusin", this.handleFocusIn);
 
     this.tree = new Node({}, true);

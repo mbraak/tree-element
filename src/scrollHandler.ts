@@ -30,7 +30,8 @@ export default class ScrollHandler {
   }
 
   public stopScrolling() {
-    this.getScrollParent().stopScrolling();
+    // Without a scroll parent, nothing is scrolling
+    this.scrollParent?.stopScrolling();
   }
 
   private getScrollParent(): ScrollParent {

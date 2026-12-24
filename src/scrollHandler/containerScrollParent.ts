@@ -7,9 +7,6 @@ import { getElementPosition, getOffsetTop } from "../positionUtils";
 import { ScrollParent } from "./scrollParent";
 
 export default class ContainerScrollParent extends ScrollParent {
-  private scrollParentBottom?: number;
-  private scrollParentTop?: number;
-
   protected getNewHorizontalScrollDirection(
     pageX: number,
   ): HorizontalScrollDirection | undefined {
@@ -31,25 +28,16 @@ export default class ContainerScrollParent extends ScrollParent {
   protected getNewVerticalScrollDirection(
     pageY: number,
   ): undefined | VerticalScrollDirection {
-    if (pageY < this.getScrollParentTop()) {
+    // Don't store the position: the container can move, for example when content
+    // is added above it
+    const top = getOffsetTop(this.container);
+
+    if (pageY < top) {
       return "top";
     }
 
-    return pageY > this.getScrollParentBottom() ? "bottom" : undefined;
-  }
+    const bottom = top + this.container.getBoundingClientRect().height;
 
-  private getScrollParentBottom() {
-    if (this.scrollParentBottom == null) {
-      const containerHeight = this.container.getBoundingClientRect().height;
-      this.scrollParentBottom = this.getScrollParentTop() + containerHeight;
-    }
-
-    return this.scrollParentBottom;
-  }
-
-  private getScrollParentTop() {
-    this.scrollParentTop ??= getOffsetTop(this.container);
-
-    return this.scrollParentTop;
+    return pageY > bottom ? "bottom" : undefined;
   }
 }

@@ -21,6 +21,10 @@ All notable changes to tree-element are documented here. The format is based on
   two pixels, or leave a gap where dropping was not possible.
 - Drag and drop: scrolling could become twice as fast, or more, when the mouse
   left the edge and quickly came back.
+- Drag and drop: a tree in a scrollable container could scroll while the mouse was
+  not near the edge, or not scroll near the edge, after the container had moved on
+  the page.
+- `deinit` didn't stop the scrolling when a node was being dragged near the edge.
 - `setState` didn't close open folders that are not in `open_nodes`, so it didn't
   restore an earlier state. Now it closes them. Without `open_nodes`, the folders
   stay as they are.
