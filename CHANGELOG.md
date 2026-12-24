@@ -19,6 +19,8 @@ All notable changes to tree-element are documented here. The format is based on
   node regardless of whether it is visible, as documented.
 - Drag and drop: the drop areas of a node could overlap the next node by one or
   two pixels, or leave a gap where dropping was not possible.
+- Drag and drop: scrolling could become twice as fast, or more, when the mouse
+  left the edge and quickly came back.
 - `setState` didn't close open folders that are not in `open_nodes`, so it didn't
   restore an earlier state. Now it closes them. Without `open_nodes`, the folders
   stay as they are.
