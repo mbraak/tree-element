@@ -1530,6 +1530,36 @@ describe("methods", () => {
     });
   });
 
+  describe("tab stop when closing a folder", () => {
+    it.each([false, true])(
+      "moves the tab stop to the first node and back with multiSelect %s",
+      async (multiSelect) => {
+        const tree = createTreeElement({
+          autoOpen: true,
+          data: [{ id: 1, name: "first" }, ...exampleData],
+          multiSelect,
+          slide: false,
+        });
+        const node1 = tree.getNodeByNameMustExist("node1");
+        const child1 = tree.getNodeByNameMustExist("child1");
+        const first = screen.getByRole("treeitem", { name: "first" });
+
+        tree.selectNode(child1);
+
+        expect(first).toHaveAttribute("tabindex", "-1");
+
+        await tree.closeNode(node1);
+
+        expect(first).toHaveAttribute("tabindex", "0");
+
+        await tree.openNode(node1);
+
+        expect(first).toHaveAttribute("tabindex", "-1");
+        expect(child1.element).toHaveAttribute("tabindex", "0");
+      },
+    );
+  });
+
   describe("setState", () => {
     it("sets the state", () => {
       const tree = createTreeElement({

@@ -22,8 +22,9 @@ All notable changes to tree-element are documented here. The format is based on
 - `setState` didn't close open folders that are not in `open_nodes`, so it didn't
   restore an earlier state. Now it closes them. Without `open_nodes`, the folders
   stay as they are.
-- The tree could not be reached with the tab key after rendering it again while
-  the selected node was in a closed folder.
+- The tree could not be reached with the tab key when the selected node, or with
+  `multiSelect` the last focused node, was in a closed folder. Now the first node
+  is the tab stop then.
 
 ## 0.4.2 - 2026-12-24
 

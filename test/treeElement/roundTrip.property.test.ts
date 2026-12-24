@@ -1,4 +1,5 @@
 import type { NodeData, NodeId, NodeRecord } from "treeElement/node";
+import type { TreeElementOptions } from "treeElement/options";
 import type { SavedState } from "treeElement/saveStateHandler";
 
 import * as fc from "fast-check";
@@ -113,6 +114,7 @@ describe("state", () => {
   const withTree = async (
     data: NodeRecord[],
     run: (tree: TreeElement) => Promise<void> | void,
+    options: Partial<TreeElementOptions> = {},
   ) => {
     const htmlElement = document.createElement("div");
     document.body.append(htmlElement);
@@ -122,6 +124,7 @@ describe("state", () => {
       htmlElement,
       saveState: true,
       slide: false,
+      ...options,
     });
 
     try {
@@ -225,6 +228,44 @@ describe("state", () => {
             );
             expect(getVisibleState()).toStrictEqual(visibleState);
           });
+        },
+      ),
+    );
+  });
+
+  it("always has a visible tab stop", async () => {
+    expect.hasAssertions();
+
+    await fc.assert(
+      fc.property(
+        treeDataArbitrary(1),
+        actionsArbitrary,
+        fc.boolean(),
+        async (data, actions, multiSelect) => {
+          localStorage.clear();
+
+          await withTree(
+            data,
+            async (tree) => {
+              const nodes = tree.getTree().filter(() => true);
+
+              for (const { node, type } of actions) {
+                await runAction(tree, nodes[node % nodes.length] as Node, type);
+
+                const tabStops = [
+                  ...document.querySelectorAll("[role=treeitem][tabindex='0']"),
+                ].filter(
+                  (element) =>
+                    !element.parentElement?.closest("[aria-expanded=false]"),
+                );
+
+                // Without multiSelect, every selected node is a tab stop
+                expect(tabStops.length).toBeGreaterThanOrEqual(1);
+                expect(!multiSelect || tabStops.length === 1).toBeTrue();
+              }
+            },
+            { multiSelect },
+          );
         },
       ),
     );
