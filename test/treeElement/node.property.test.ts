@@ -293,6 +293,121 @@ const runOperation = (
   }
 };
 
+// Tree with random open and closed folders
+const treeWithOpenStateArbitrary = fc
+  .tuple(
+    treeDataArbitrary(1),
+    fc.array(fc.boolean(), { maxLength: 12, minLength: 12 }),
+  )
+  .map(([data, openStates]) => {
+    const tree = createTree(data);
+
+    for (const [i, node] of getNodes(tree).entries()) {
+      node.is_open = openStates[i];
+    }
+
+    return tree;
+  });
+
+// Nodes that are not inside a closed folder, depth first
+const getVisibleNodes = (tree: Node): Node[] =>
+  getNodes(tree).filter((node) => {
+    for (let parent = node.getParent(); parent; parent = parent.getParent()) {
+      if (!parent.is_open) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+const reversed = (nodes: Node[]) =>
+  nodes.map((_, i) => nodes.at(-1 - i) as Node);
+
+// Follows the steps from this node. Stops after maxCount nodes, so a cycle
+// doesn't lead to an endless loop.
+const walk = (
+  start: Node | undefined,
+  step: (node: Node) => Node | null,
+  maxCount: number,
+): Node[] => {
+  const result: Node[] = [];
+  let node = start ?? null;
+
+  while (node && result.length < maxCount) {
+    result.push(node);
+    node = step(node);
+  }
+
+  return result;
+};
+
+describe("navigation", () => {
+  it("visits all nodes in order with getNextNode", async () => {
+    expect.hasAssertions();
+
+    await fc.assert(
+      fc.property(treeWithOpenStateArbitrary, (tree) => {
+        const nodes = getNodes(tree);
+
+        expectSameNodes(
+          walk(nodes[0], (node) => node.getNextNode(), nodes.length + 1),
+          nodes,
+        );
+      }),
+    );
+  });
+
+  it("visits all nodes in reverse order with getPreviousNode", async () => {
+    expect.hasAssertions();
+
+    await fc.assert(
+      fc.property(treeWithOpenStateArbitrary, (tree) => {
+        const nodes = reversed(getNodes(tree));
+
+        expectSameNodes(
+          walk(nodes[0], (node) => node.getPreviousNode(), nodes.length + 1),
+          nodes,
+        );
+      }),
+    );
+  });
+
+  it("visits the visible nodes in order with getNextVisibleNode", async () => {
+    expect.hasAssertions();
+
+    await fc.assert(
+      fc.property(treeWithOpenStateArbitrary, (tree) => {
+        const nodes = getVisibleNodes(tree);
+
+        expectSameNodes(
+          walk(nodes[0], (node) => node.getNextVisibleNode(), nodes.length + 1),
+          nodes,
+        );
+      }),
+    );
+  });
+
+  it("visits the visible nodes in reverse order with getPreviousVisibleNode", async () => {
+    expect.hasAssertions();
+
+    await fc.assert(
+      fc.property(treeWithOpenStateArbitrary, (tree) => {
+        const nodes = reversed(getVisibleNodes(tree));
+
+        expectSameNodes(
+          walk(
+            nodes[0],
+            (node) => node.getPreviousVisibleNode(),
+            nodes.length + 1,
+          ),
+          nodes,
+        );
+      }),
+    );
+  });
+});
+
 describe("random operations", () => {
   it("keeps the tree consistent", async () => {
     expect.hasAssertions();

@@ -454,9 +454,16 @@ export class Node {
       if (!previousSibling) {
         return this.getParent();
       }
-      return previousSibling.hasChildren()
-        ? previousSibling.getLastChild()
-        : previousSibling;
+
+      // Last node in the subtree of the previous sibling. Don't use
+      // getLastChild: it doesn't look inside closed folders.
+      let node = previousSibling;
+
+      while (node.hasChildren()) {
+        node = node.children[node.children.length - 1] as Node;
+      }
+
+      return node;
     }
     return null;
   }

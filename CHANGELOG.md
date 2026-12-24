@@ -14,6 +14,9 @@ All notable changes to tree-element are documented here. The format is based on
   tree. Now it does nothing.
 - The `removeChild` method of `Node` removed the last child when the given node
   was not a child. Now it does nothing.
+- The `getPreviousNode` method of `Node` skipped nodes inside a closed folder
+  that is the last child of the previous sibling. Now it returns the previous
+  node regardless of whether it is visible, as documented.
 
 ## 0.4.2 - 2026-12-24
 
