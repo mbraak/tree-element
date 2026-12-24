@@ -6,6 +6,32 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+### Fixed
+
+- Moving a node relative to itself with `moveNode` could remove it from the tree
+  or change its position. Now it does nothing.
+- Moving a node before or after the root node with `moveNode` removed it from the
+  tree. Now it does nothing.
+- The `removeChild` method of `Node` removed the last child when the given node
+  was not a child. Now it does nothing.
+- The `getPreviousNode` method of `Node` skipped nodes inside a closed folder
+  that is the last child of the previous sibling. Now it returns the previous
+  node regardless of whether it is visible, as documented.
+- Drag and drop: the drop areas of a node could overlap the next node by one or
+  two pixels, or leave a gap where dropping was not possible.
+- Drag and drop: scrolling could become twice as fast, or more, when the mouse
+  left the edge and quickly came back.
+- Drag and drop: a tree in a scrollable container could scroll while the mouse was
+  not near the edge, or not scroll near the edge, after the container had moved on
+  the page.
+- `deinit` didn't stop the scrolling when a node was being dragged near the edge.
+- `setState` didn't close open folders that are not in `open_nodes`, so it didn't
+  restore an earlier state. Now it closes them. Without `open_nodes`, the folders
+  stay as they are.
+- The tree could not be reached with the tab key when the selected node, or with
+  `multiSelect` the last focused node, was in a closed folder. Now the first node
+  is the tab stop then.
+
 ## 0.4.2 - 2026-12-24
 
 ### Changed

@@ -204,6 +204,24 @@ test.describe("keyboard", () => {
     await expect(getTreeItem(page, "Theropods")).toBeFocused();
   });
 
+  test("tabs into the tree when the selected node is in a closed folder", async ({
+    page,
+  }) => {
+    await page.evaluate(`
+      treeElement.selectNode(treeElement.getNodeByName("Theropods"), {
+        mustSetFocus: false,
+      });
+      treeElement.closeNode(treeElement.getNodeByName("Saurischia"), false);
+    `);
+
+    await expect(getTreeItem(page, "Theropods")).toBeHidden();
+
+    await page.getByRole("button", { name: "Before" }).focus();
+    await page.keyboard.press("Tab");
+
+    await expect(getTreeItem(page, "Saurischia")).toBeFocused();
+  });
+
   test("is a single tab stop", async ({ page }) => {
     await page.getByRole("button", { name: "Before" }).focus();
     await page.keyboard.press("Tab");

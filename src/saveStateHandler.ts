@@ -177,6 +177,28 @@ export default class SaveStateHandler {
     await openNodes();
   }
 
+  // Set the state of a tree that can already have open folders
+  public setState(state: SavedState): void {
+    if (state.open_nodes) {
+      this.closeOtherNodes(state.open_nodes);
+    }
+
+    this.setInitialState(state);
+  }
+
+  // Close the folders that are not in nodeIds. The state can't contain folders
+  // without an id, so leave those as they are.
+  private closeOtherNodes(nodeIds: NodeId[]): void {
+    const openNodeIds = new Set(nodeIds);
+
+    this.tree.getTree()?.iterate((node: Node) => {
+      if (node.is_open && node.id != null && !openNodeIds.has(node.id)) {
+        node.is_open = false;
+      }
+      return true;
+    });
+  }
+
   private getKeyName(): string {
     return typeof this.options.saveState === "string"
       ? this.options.saveState

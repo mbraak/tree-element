@@ -274,6 +274,7 @@ export default class TreeElement {
       this.options.animationSpeed,
     );
 
+    this.updateTabStop();
     this.saveState();
   }
 
@@ -289,6 +290,7 @@ export default class TreeElement {
     this.dataLoader.deinit();
     this.keyHandler.deinit();
     this.mouseHandler.deinit();
+    this.scrollHandler.stopScrolling();
     this.htmlElement.removeEventListener("focusin", this.handleFocusIn);
 
     this.tree = new Node({}, true);
@@ -677,6 +679,7 @@ export default class TreeElement {
 
         await doOpenNode(node, slide);
 
+        this.updateTabStop();
         this.saveState();
       }
     }
@@ -880,12 +883,13 @@ export default class TreeElement {
 
   /**
    * Applies a state to the tree, and saves it to storage when `saveState` is
-   * enabled.
+   * enabled. Folders that are not in `open_nodes` are closed. Without
+   * `open_nodes`, the folders stay as they are.
    *
    * @group State
    */
   public setState(state: SavedState) {
-    this.saveStateHandler.setInitialState(state);
+    this.saveStateHandler.setState(state);
     this.refreshElements(null);
     this.saveState();
   }
@@ -980,6 +984,7 @@ export default class TreeElement {
    * node is the tab stop, so the tree can always be reached.
    * With multiSelect the tab stop is the active node: the node that was
    * focused last. Without one, it is the first node.
+   * A node in a closed folder can't get the focus, so it doesn't count.
    *
    * @hidden
    */
@@ -992,9 +997,14 @@ export default class TreeElement {
     if (tabIndex == null) {
       tabStop = null;
     } else if (multiSelect) {
-      tabStop = this.getActiveNode()?.element ?? this.getFirstTreeItem();
+      const activeNode = this.getActiveNode();
+
+      tabStop =
+        activeNode?.element && this.isNodeVisible(activeNode)
+          ? activeNode.element
+          : this.getFirstTreeItem();
     } else {
-      tabStop = this.hasRenderedSelectedNode() ? null : this.getFirstTreeItem();
+      tabStop = this.hasVisibleSelectedNode() ? null : this.getFirstTreeItem();
     }
 
     if (
@@ -1147,8 +1157,8 @@ export default class TreeElement {
     this.updateTabStop();
   };
 
-  private hasRenderedSelectedNode(): boolean {
-    return this.getSelectedNodes().some((node) => Boolean(node.element));
+  private hasVisibleSelectedNode(): boolean {
+    return this.getSelectedNodes().some((node) => this.isNodeVisible(node));
   }
 
   private initData(): void {
@@ -1198,6 +1208,22 @@ export default class TreeElement {
     } else {
       doInit();
     }
+  }
+
+  // Is the node rendered, and not in a closed folder?
+  private isNodeVisible(node: Node): boolean {
+    // The element of a node in a closed folder can be left from an earlier render
+    if (!node.element || !this.htmlElement.contains(node.element)) {
+      return false;
+    }
+
+    for (let parent = node.getParent(); parent; parent = parent.getParent()) {
+      if (!parent.is_open) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   private async loadFolderOnDemand(node: Node, slide: boolean): Promise<void> {

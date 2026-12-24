@@ -12,6 +12,7 @@ import { vi } from "vitest";
 
 import exampleData from "../support/exampleData";
 import { getTreeTitle } from "../support/queries";
+import { awayFromEdge } from "../support/testUtil";
 
 /*
 Behavior of TreeElement itself that the tests of the separate methods and
@@ -381,7 +382,7 @@ describe("TreeElement", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
       refresh.mockClear();
 

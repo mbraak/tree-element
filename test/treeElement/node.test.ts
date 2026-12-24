@@ -966,6 +966,32 @@ describe("loadFromData", () => {
 
     expect((tree.children[0] as Node).isEmptyFolder).toBeFalse();
   });
+
+  it("replaces the existing children", () => {
+    const tree = new Node(null, true).loadFromData([
+      { children: [{ id: 2, name: "old child" }], id: 1, name: "old" },
+    ]);
+
+    tree.loadFromData([{ id: 3, name: "new" }]);
+
+    expect(tree.children.map((node) => node.name)).toStrictEqual(["new"]);
+    expect(tree.getNodeById(1)).toBeNull();
+    expect(tree.getNodeById(2)).toBeNull();
+  });
+
+  it("uses the node class of the tree for nodes at all levels", () => {
+    class CustomNode extends Node {}
+
+    const tree = new CustomNode(null, true, CustomNode).loadFromData([
+      { children: [{ children: ["grandchild"], name: "child" }], name: "node" },
+    ]);
+
+    expect(tree.getNodeByNameMustExist("node")).toBeInstanceOf(CustomNode);
+    expect(tree.getNodeByNameMustExist("child")).toBeInstanceOf(CustomNode);
+    expect(tree.getNodeByNameMustExist("grandchild")).toBeInstanceOf(
+      CustomNode,
+    );
+  });
 });
 
 describe("moveNode", () => {
