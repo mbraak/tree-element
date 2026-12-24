@@ -883,7 +883,7 @@ export default class TreeElement {
 
   /**
    * Applies a state to the tree, and saves it to storage when `saveState` is
-   * enabled. Folders that are not in `open_nodes` are closed; without
+   * enabled. Folders that are not in `open_nodes` are closed. Without
    * `open_nodes`, the folders stay as they are.
    *
    * @group State
