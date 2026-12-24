@@ -216,15 +216,12 @@ const runInsert = (
 };
 
 const runMove = (tree: Node, node: Node, target: Node, position: Position) => {
-  // Known bugs, see the `it.fails` tests for moveNode
-  if (node === target || (target === tree && position !== "inside")) {
-    return;
-  }
-
   const nodes = getNodes(tree);
   const structure = getStructure(tree);
   const movedNodes = [node, ...getNodes(node)];
-  const canMove = !movedNodes.includes(target);
+  // A node can't move into itself, and the root node can't have siblings
+  const canMove =
+    !movedNodes.includes(target) && (target !== tree || position === "inside");
 
   expect(tree.moveNode(node, target, position)).toBe(canMove);
 
@@ -320,11 +317,8 @@ describe("random operations", () => {
   });
 });
 
-// These are known bugs: the tests describe the correct behaviour. When a bug is
-// fixed, its test starts to fail; change `it.fails` to `it` then, and remove the
-// exception in runMove.
 describe("moveNode", () => {
-  it.fails("doesn't change the tree when moving a node to itself", async () => {
+  it("doesn't change the tree when moving a node to itself", async () => {
     await fc.assert(
       fc.property(
         treeDataArbitrary(1),
@@ -335,15 +329,14 @@ describe("moveNode", () => {
           const structure = getStructure(tree);
           const node = pickNode(getNodes(tree), index);
 
-          tree.moveNode(node, node, position);
-
+          expect(tree.moveNode(node, node, position)).toBeFalse();
           expect(getStructure(tree)).toStrictEqual(structure);
         },
       ),
     );
   });
 
-  it.fails("doesn't change the tree when moving next to the root", async () => {
+  it("doesn't change the tree when moving next to the root", async () => {
     await fc.assert(
       fc.property(
         treeDataArbitrary(1),
@@ -363,7 +356,7 @@ describe("moveNode", () => {
 });
 
 describe("removeChild", () => {
-  it.fails("doesn't remove another node when it isn't a child", async () => {
+  it("doesn't remove another node when it isn't a child", async () => {
     expect.hasAssertions();
 
     await fc.assert(

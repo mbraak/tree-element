@@ -6,6 +6,15 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+### Fixed
+
+- Moving a node relative to itself with `moveNode` could remove it from the tree
+  or change its position. Now it does nothing.
+- Moving a node before or after the root node with `moveNode` removed it from the
+  tree. Now it does nothing.
+- The `removeChild` method of `Node` removed the last child when the given node
+  was not a child. Now it does nothing.
+
 ## 0.4.2 - 2026-12-24
 
 ### Changed

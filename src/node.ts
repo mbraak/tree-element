@@ -582,7 +582,8 @@ export class Node {
    *
    * @param position - `"before"`, `"after"` or `"inside"`.
    * @returns `false` when the move is impossible, for instance moving a
-   * node into its own subtree.
+   * node into its own subtree, or relative to itself. The tree is unchanged
+   * then.
    * @group Changing the tree
    */
   public moveNode(
@@ -590,33 +591,37 @@ export class Node {
     targetNode: Node,
     position: Position,
   ): boolean {
-    if (!movedNode.parent || movedNode.isParentOf(targetNode)) {
-      // - Node is parent of target node
-      // - Or, parent is empty
+    if (
+      !movedNode.parent ||
+      movedNode === targetNode ||
+      movedNode.isParentOf(targetNode)
+    ) {
+      // - Parent is empty
+      // - Or, node is the target node
+      // - Or, node is parent of target node
       return false;
     }
-    movedNode.parent.doRemoveChild(movedNode);
 
-    switch (position) {
-      case "after":
-      case "before": {
-        if (targetNode.parent) {
-          targetNode.parent.addChildAtPosition(
-            movedNode,
-            targetNode.parent.getChildIndex(targetNode) +
-              (position === "after" ? 1 : 0),
-          );
-          return true;
-        }
-        return false;
-      }
-
-      case "inside": {
-        // move inside as first child
-        targetNode.addChildAtPosition(movedNode, 0);
-        return true;
-      }
+    if (position === "inside") {
+      movedNode.parent.doRemoveChild(movedNode);
+      // move inside as first child
+      targetNode.addChildAtPosition(movedNode, 0);
+      return true;
     }
+
+    const targetParent = targetNode.parent;
+
+    if (!targetParent) {
+      // The root node can't have siblings
+      return false;
+    }
+
+    movedNode.parent.doRemoveChild(movedNode);
+    targetParent.addChildAtPosition(
+      movedNode,
+      targetParent.getChildIndex(targetNode) + (position === "after" ? 1 : 0),
+    );
+    return true;
   }
 
   /**
@@ -648,11 +653,16 @@ export class Node {
   }
 
   /**
-   * Removes a child and its children.
+   * Removes a child and its children. Does nothing when the node is not a
+   * child of this node.
    *
    * @group Changing the tree
    */
   public removeChild(node: Node): void {
+    if (!this.children.includes(node)) {
+      return;
+    }
+
     // remove children from the index
     node.removeChildren();
 
