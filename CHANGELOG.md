@@ -17,6 +17,8 @@ All notable changes to tree-element are documented here. The format is based on
 - The `getPreviousNode` method of `Node` skipped nodes inside a closed folder
   that is the last child of the previous sibling. Now it returns the previous
   node regardless of whether it is visible, as documented.
+- Drag and drop: the drop areas of a node could overlap the next node by one or
+  two pixels, or leave a gap where dropping was not possible.
 
 ## 0.4.2 - 2026-12-24
 
