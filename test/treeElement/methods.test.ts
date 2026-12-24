@@ -10,6 +10,7 @@ import __version__ from "treeElement/version";
 
 import exampleData from "../support/exampleData";
 import { getTreeListElement, getTreeTitle } from "../support/queries";
+import { awayFromEdge } from "../support/testUtil";
 
 const server = setupServer();
 
@@ -624,7 +625,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeTrue();
@@ -644,7 +645,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
         { keys: "[/MouseLeft]", target: treeItem },
       ]);
 
@@ -663,7 +664,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeFalse();
@@ -776,7 +777,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeTrue();
