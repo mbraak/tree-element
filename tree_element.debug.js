@@ -1,4 +1,4 @@
-/*! Tree-element 0.4.1 | Copyright 2026 Marco Braak | Apache-2.0 | @license */
+/*! Tree-element 0.4.2 | Copyright 2026 Marco Braak | Apache-2.0 | @license */
 var TreeElement = (function () {
   'use strict';
 
@@ -299,19 +299,22 @@ var TreeElement = (function () {
   let generateHitAreasForGroup = (hitAreas, positionsInGroup, top, bottom) => {
     // limit positions in group
     let positionCount = Math.min(positionsInGroup.length, 4);
-    let areaHeight = Math.round((bottom - top) / positionCount);
+
+    // Don't round: then the areas would overlap the next group, or leave a gap
+    let areaHeight = (bottom - top) / positionCount;
     let areaTop = top;
     for (let i = 0; i < positionCount; i++) {
       let position = positionsInGroup[i];
+      let areaBottom = i === positionCount - 1 ? bottom : top + areaHeight * (i + 1);
       if (position._position) {
         hitAreas.push({
-          _bottom: areaTop + areaHeight,
+          _bottom: areaBottom,
           _node: position._node,
           _position: position._position,
           _top: areaTop
         });
       }
-      areaTop += areaHeight;
+      areaTop = areaBottom;
     }
   };
   let generateHitAreasFromPositions = (hitPositions, treeBottom) => {
@@ -1782,7 +1785,14 @@ var TreeElement = (function () {
         if (!previousSibling) {
           return this.getParent();
         }
-        return previousSibling.hasChildren() ? previousSibling.getLastChild() : previousSibling;
+
+        // Last node in the subtree of the previous sibling. Don't use
+        // getLastChild: it doesn't look inside closed folders.
+        let node = previousSibling;
+        while (node.hasChildren()) {
+          node = node.children[node.children.length - 1];
+        }
+        return node;
       }
       return null;
     }
@@ -1899,33 +1909,31 @@ var TreeElement = (function () {
      *
      * @param position - `"before"`, `"after"` or `"inside"`.
      * @returns `false` when the move is impossible, for instance moving a
-     * node into its own subtree.
+     * node into its own subtree, or relative to itself. The tree is unchanged
+     * then.
      * @group Changing the tree
      */
     moveNode(movedNode, targetNode, position) {
-      if (!movedNode.parent || movedNode.isParentOf(targetNode)) {
-        // - Node is parent of target node
-        // - Or, parent is empty
+      if (!movedNode.parent || movedNode === targetNode || movedNode.isParentOf(targetNode)) {
+        // - Parent is empty
+        // - Or, node is the target node
+        // - Or, node is parent of target node
+        return false;
+      }
+      if (position === "inside") {
+        movedNode.parent._doRemoveChild(movedNode);
+        // move inside as first child
+        targetNode.addChildAtPosition(movedNode, 0);
+        return true;
+      }
+      let targetParent = targetNode.parent;
+      if (!targetParent) {
+        // The root node can't have siblings
         return false;
       }
       movedNode.parent._doRemoveChild(movedNode);
-      switch (position) {
-        case "after":
-        case "before":
-          {
-            if (targetNode.parent) {
-              targetNode.parent.addChildAtPosition(movedNode, targetNode.parent.getChildIndex(targetNode) + (position === "after" ? 1 : 0));
-              return true;
-            }
-            return false;
-          }
-        case "inside":
-          {
-            // move inside as first child
-            targetNode.addChildAtPosition(movedNode, 0);
-            return true;
-          }
-      }
+      targetParent.addChildAtPosition(movedNode, targetParent.getChildIndex(targetNode) + (position === "after" ? 1 : 0));
+      return true;
     }
 
     /**
@@ -1955,11 +1963,16 @@ var TreeElement = (function () {
     }
 
     /**
-     * Removes a child and its children.
+     * Removes a child and its children. Does nothing when the node is not a
+     * child of this node.
      *
      * @group Changing the tree
      */
     removeChild(node) {
+      if (!this.children.includes(node)) {
+        return;
+      }
+
       // remove children from the index
       node.removeChildren();
       this._doRemoveChild(node);
@@ -2445,6 +2458,26 @@ var TreeElement = (function () {
       };
       await openNodes();
     }
+
+    // Set the state of a tree that can already have open folders
+    _setState(state) {
+      if (state.open_nodes) {
+        this._closeOtherNodes(state.open_nodes);
+      }
+      this._setInitialState(state);
+    }
+
+    // Close the folders that are not in nodeIds. The state can't contain folders
+    // without an id, so leave those as they are.
+    _closeOtherNodes(nodeIds) {
+      let openNodeIds = new Set(nodeIds);
+      this._tree.getTree()?.iterate(node => {
+        if (node.is_open && node.id != null && !openNodeIds.has(node.id)) {
+          node.is_open = false;
+        }
+        return true;
+      });
+    }
     _getKeyName() {
       return typeof this._options.saveState === "string" ? this._options.saveState : "tree";
     }
@@ -2508,11 +2541,9 @@ var TreeElement = (function () {
         return;
       }
       this._horizontalScrollDirection = newHorizontalScrollDirection;
-      if (this._horizontalScrollTimeout != null) {
-        window.clearTimeout(this._horizontalScrollTimeout);
-      }
+      window.clearTimeout(this._horizontalScrollTimeout);
       if (newHorizontalScrollDirection) {
-        this._horizontalScrollTimeout = window.setTimeout(this._scrollHorizontally.bind(this), 40);
+        this._startHorizontalScrollTimeout();
       }
     }
     _checkVerticalScrolling(pageY) {
@@ -2521,12 +2552,9 @@ var TreeElement = (function () {
         return;
       }
       this._verticalScrollDirection = newVerticalScrollDirection;
-      if (this._verticalScrollTimeout != null) {
-        window.clearTimeout(this._verticalScrollTimeout);
-        this._verticalScrollTimeout = undefined;
-      }
+      window.clearTimeout(this._verticalScrollTimeout);
       if (newVerticalScrollDirection) {
-        this._verticalScrollTimeout = window.setTimeout(this._scrollVertically.bind(this), 40);
+        this._startVerticalScrollTimeout();
       }
     }
     _getScrollLeft() {
@@ -2538,6 +2566,8 @@ var TreeElement = (function () {
     _stopScrolling() {
       this._horizontalScrollDirection = undefined;
       this._verticalScrollDirection = undefined;
+      window.clearTimeout(this._horizontalScrollTimeout);
+      window.clearTimeout(this._verticalScrollTimeout);
     }
     _scrollHorizontally() {
       if (!this._horizontalScrollDirection) {
@@ -2550,7 +2580,7 @@ var TreeElement = (function () {
         top: 0
       });
       this._refreshHitAreas();
-      setTimeout(this._scrollHorizontally.bind(this), 40);
+      this._startHorizontalScrollTimeout();
     }
     _scrollVertically() {
       if (!this._verticalScrollDirection) {
@@ -2563,7 +2593,16 @@ var TreeElement = (function () {
         top: distance
       });
       this._refreshHitAreas();
-      setTimeout(this._scrollVertically.bind(this), 40);
+      this._startVerticalScrollTimeout();
+    }
+
+    // Always store the timeout, so it can be cleared. Otherwise scrolling can
+    // start a second time while the old timeout is still pending.
+    _startHorizontalScrollTimeout() {
+      this._horizontalScrollTimeout = window.setTimeout(this._scrollHorizontally.bind(this), 40);
+    }
+    _startVerticalScrollTimeout() {
+      this._verticalScrollTimeout = window.setTimeout(this._scrollVertically.bind(this), 40);
     }
   }
 
@@ -2581,21 +2620,14 @@ var TreeElement = (function () {
       return isNearLeftEdge ? "left" : undefined;
     }
     _getNewVerticalScrollDirection(pageY) {
-      if (pageY < this._getScrollParentTop()) {
+      // Don't store the position: the container can move, for example when content
+      // is added above it
+      let top = getOffsetTop(this._container);
+      if (pageY < top) {
         return "top";
       }
-      return pageY > this._getScrollParentBottom() ? "bottom" : undefined;
-    }
-    _getScrollParentBottom() {
-      if (this._scrollParentBottom == null) {
-        let containerHeight = this._container.getBoundingClientRect().height;
-        this._scrollParentBottom = this._getScrollParentTop() + containerHeight;
-      }
-      return this._scrollParentBottom;
-    }
-    _getScrollParentTop() {
-      this._scrollParentTop ??= getOffsetTop(this._container);
-      return this._scrollParentTop;
+      let bottom = top + this._container.getBoundingClientRect().height;
+      return pageY > bottom ? "bottom" : undefined;
     }
   }
 
@@ -2694,7 +2726,8 @@ var TreeElement = (function () {
       this._getScrollParent()._scrollToY(top);
     }
     _stopScrolling() {
-      this._getScrollParent()._stopScrolling();
+      // Without a scroll parent, nothing is scrolling
+      this._scrollParent?._stopScrolling();
     }
     _getScrollParent() {
       this._scrollParent ??= createScrollParent(this._treeElement, this._refreshHitAreas);
@@ -2960,7 +2993,7 @@ var TreeElement = (function () {
   };
 
   // Generated by config/generateVersion.mjs. Do not edit.
-  let version = "0.4.1";
+  let version = "0.4.2";
 
   // The types that appear in the public api. Consumers cannot import them from
   // the submodules directly, because those are not exposed in package.json.
@@ -3121,6 +3154,7 @@ var TreeElement = (function () {
         return;
       }
       await this._createFolderElement(node)._close(slide ?? this._options.slide, this._options.animationSpeed);
+      this._updateTabStop();
       this._saveState();
     }
 
@@ -3135,6 +3169,7 @@ var TreeElement = (function () {
       this._dataLoader._deinit();
       this._keyHandler._deinit();
       this._mouseHandler._deinit();
+      this._scrollHandler._stopScrolling();
       this._htmlElement.removeEventListener("focusin", this._handleFocusIn);
       this._tree = new Node({}, true);
     }
@@ -3485,6 +3520,7 @@ var TreeElement = (function () {
             parent = parent.parent;
           }
           await doOpenNode(node, slide);
+          this._updateTabStop();
           this._saveState();
         }
       }
@@ -3674,12 +3710,13 @@ var TreeElement = (function () {
 
     /**
      * Applies a state to the tree, and saves it to storage when `saveState` is
-     * enabled.
+     * enabled. Folders that are not in `open_nodes` are closed; without
+     * `open_nodes`, the folders stay as they are.
      *
      * @group State
      */
     setState(state) {
-      this._saveStateHandler._setInitialState(state);
+      this._saveStateHandler._setState(state);
       this._refreshElements(null);
       this._saveState();
     }
@@ -3758,6 +3795,7 @@ var TreeElement = (function () {
      * node is the tab stop, so the tree can always be reached.
      * With multiSelect the tab stop is the active node: the node that was
      * focused last. Without one, it is the first node.
+     * A node in a closed folder can't get the focus, so it doesn't count.
      *
      * @hidden
      */
@@ -3769,9 +3807,10 @@ var TreeElement = (function () {
       if (tabIndex == null) {
         tabStop = null;
       } else if (multiSelect) {
-        tabStop = this._getActiveNode()?.element ?? this._getFirstTreeItem();
+        let activeNode = this._getActiveNode();
+        tabStop = activeNode?.element && this._isNodeVisible(activeNode) ? activeNode.element : this._getFirstTreeItem();
       } else {
-        tabStop = this._hasRenderedSelectedNode() ? null : this._getFirstTreeItem();
+        tabStop = this._hasVisibleSelectedNode() ? null : this._getFirstTreeItem();
       }
       if (previousTabStop && previousTabStop !== tabStop && (multiSelect || previousTabStop.getAttribute("aria-selected") !== "true")) {
         previousTabStop.setAttribute("tabindex", "-1");
@@ -3885,8 +3924,8 @@ var TreeElement = (function () {
       this._activeNode = node;
       this._updateTabStop();
     };
-    _hasRenderedSelectedNode() {
-      return this.getSelectedNodes().some(node => Boolean(node.element));
+    _hasVisibleSelectedNode() {
+      return this.getSelectedNodes().some(node => this._isNodeVisible(node));
     }
     _initData() {
       if (this._options.data) {
@@ -3925,6 +3964,20 @@ var TreeElement = (function () {
       } else {
         doInit();
       }
+    }
+
+    // Is the node rendered, and not in a closed folder?
+    _isNodeVisible(node) {
+      // The element of a node in a closed folder can be left from an earlier render
+      if (!node.element || !this._htmlElement.contains(node.element)) {
+        return false;
+      }
+      for (let parent = node.getParent(); parent; parent = parent.getParent()) {
+        if (!parent.is_open) {
+          return false;
+        }
+      }
+      return true;
     }
     async _loadFolderOnDemand(node, slide) {
       node.is_loading = true;
