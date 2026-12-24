@@ -3,6 +3,8 @@ import type { NodeRecord, Position } from "treeElement/node";
 import * as fc from "fast-check";
 import { Node } from "treeElement/node";
 
+import { treeDataArbitrary } from "../support/arbitraries";
+
 type InsertMethod = "addAfter" | "addBefore" | "append" | "prepend";
 
 // The numbers are arbitrary: pickNode turns them into a node of the current tree.
@@ -39,22 +41,6 @@ const operationArbitrary: fc.Arbitrary<Operation> = fc.oneof(
   fc.record({ node: fc.nat(), type: fc.constant("addParent" as const) }),
   fc.record({ node: fc.nat(), type: fc.constant("remove" as const) }),
 );
-
-// Tree data with unique ids 1..n. Each number picks the parent of a node from
-// the root and the nodes before it.
-const treeDataArbitrary = (minLength = 0) =>
-  fc.array(fc.nat(), { maxLength: 12, minLength }).map((parents) => {
-    const root = { children: [] as NodeRecord[] };
-    const records = [root];
-
-    for (const [i, parent] of parents.entries()) {
-      const record = { children: [], id: i + 1, name: `node${i + 1}` };
-      records[parent % records.length]?.children.push(record);
-      records.push(record);
-    }
-
-    return root.children;
-  });
 
 const createTree = (data: NodeRecord[]) =>
   new Node(null, true).loadFromData(data);

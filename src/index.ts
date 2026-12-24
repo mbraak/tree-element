@@ -880,12 +880,13 @@ export default class TreeElement {
 
   /**
    * Applies a state to the tree, and saves it to storage when `saveState` is
-   * enabled.
+   * enabled. Folders that are not in `open_nodes` are closed; without
+   * `open_nodes`, the folders stay as they are.
    *
    * @group State
    */
   public setState(state: SavedState) {
-    this.saveStateHandler.setInitialState(state);
+    this.saveStateHandler.setState(state);
     this.refreshElements(null);
     this.saveState();
   }
@@ -1148,7 +1149,10 @@ export default class TreeElement {
   };
 
   private hasRenderedSelectedNode(): boolean {
-    return this.getSelectedNodes().some((node) => Boolean(node.element));
+    // The element of a node in a closed folder can be left from an earlier render
+    return this.getSelectedNodes().some(
+      (node) => node.element && this.htmlElement.contains(node.element),
+    );
   }
 
   private initData(): void {

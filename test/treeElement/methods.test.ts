@@ -1575,6 +1575,49 @@ describe("methods", () => {
       );
     });
 
+    it("closes the open folders that are not in the state", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+
+      tree.setState({ open_nodes: [] });
+
+      expect(tree.getNodeByNameMustExist("node1").is_open).toBeFalse();
+      expect(
+        screen.getByRole("treeitem", { name: "node1" }),
+      ).not.toBeAriaExpanded();
+    });
+
+    it("doesn't close folders when the state has no open_nodes", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+
+      tree.setState({ selected_node: [124] });
+
+      expect(tree.getNodeByNameMustExist("node1").is_open).toBeTrue();
+    });
+
+    it("doesn't close an open folder without an id", () => {
+      const tree = createTreeElement({
+        autoOpen: true,
+        data: [{ children: ["child1"], name: "folder" }],
+      });
+
+      tree.setState({ open_nodes: [] });
+
+      expect(tree.getNodeByNameMustExist("folder").is_open).toBeTrue();
+    });
+
+    it("keeps a tab stop when the selected node is in a folder that is closed", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+      const child1 = tree.getNodeByNameMustExist("child1");
+      tree.selectNode(child1);
+
+      tree.setState({ open_nodes: [], selected_node: [child1.id as number] });
+
+      expect(screen.getByRole("treeitem", { name: "node1" })).toHaveAttribute(
+        "tabindex",
+        "0",
+      );
+    });
+
     it("doesn't save the state when saveState is disabled", () => {
       const tree = createTreeElement({
         autoOpen: false,
