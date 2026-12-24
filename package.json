@@ -1,6 +1,6 @@
 {
   "name": "tree-element",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "packageManager": "pnpm@12.16.1",
   "description": "Tree widget in plain javascript",
   "keywords": [

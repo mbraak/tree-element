@@ -6,6 +6,8 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+## 0.4.2 - 2026-12-24
+
 ### Changed
 
 - The bundle `tree_element.js` is 11% smaller: 33.8 kB instead of 38.2 kB, or
