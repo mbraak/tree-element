@@ -10,6 +10,17 @@ interface Rect {
   y: number;
 }
 
+// Coordinates for a drag that doesn't start autoscroll: that happens within 20px
+// of the edge of the window, after 40ms. Jsdom doesn't implement scrollBy, so a
+// slow test would fail then. The tree uses pageX and pageY; user-event doesn't
+// derive those from the other coordinates.
+export const awayFromEdge = {
+  clientX: 50,
+  clientY: 50,
+  pageX: 50,
+  pageY: 50,
+};
+
 const mockLayout = (element: HTMLElement, rect: Rect) => {
   vi.spyOn(element, "clientHeight", "get").mockReturnValue(rect.height);
   vi.spyOn(element, "clientWidth", "get").mockReturnValue(rect.width);

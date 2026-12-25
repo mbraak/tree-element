@@ -25,15 +25,10 @@ export abstract class ScrollParent {
 
     this.horizontalScrollDirection = newHorizontalScrollDirection;
 
-    if (this.horizontalScrollTimeout != null) {
-      window.clearTimeout(this.horizontalScrollTimeout);
-    }
+    window.clearTimeout(this.horizontalScrollTimeout);
 
     if (newHorizontalScrollDirection) {
-      this.horizontalScrollTimeout = window.setTimeout(
-        this.scrollHorizontally.bind(this),
-        40,
-      );
+      this.startHorizontalScrollTimeout();
     }
   }
 
@@ -47,16 +42,10 @@ export abstract class ScrollParent {
 
     this.verticalScrollDirection = newVerticalScrollDirection;
 
-    if (this.verticalScrollTimeout != null) {
-      window.clearTimeout(this.verticalScrollTimeout);
-      this.verticalScrollTimeout = undefined;
-    }
+    window.clearTimeout(this.verticalScrollTimeout);
 
     if (newVerticalScrollDirection) {
-      this.verticalScrollTimeout = window.setTimeout(
-        this.scrollVertically.bind(this),
-        40,
-      );
+      this.startVerticalScrollTimeout();
     }
   }
 
@@ -71,6 +60,9 @@ export abstract class ScrollParent {
   public stopScrolling() {
     this.horizontalScrollDirection = undefined;
     this.verticalScrollDirection = undefined;
+
+    window.clearTimeout(this.horizontalScrollTimeout);
+    window.clearTimeout(this.verticalScrollTimeout);
   }
 
   protected abstract getNewHorizontalScrollDirection(
@@ -94,7 +86,7 @@ export abstract class ScrollParent {
 
     this.refreshHitAreas();
 
-    setTimeout(this.scrollHorizontally.bind(this), 40);
+    this.startHorizontalScrollTimeout();
   }
 
   protected scrollVertically() {
@@ -111,6 +103,22 @@ export abstract class ScrollParent {
 
     this.refreshHitAreas();
 
-    setTimeout(this.scrollVertically.bind(this), 40);
+    this.startVerticalScrollTimeout();
+  }
+
+  // Always store the timeout, so it can be cleared. Otherwise scrolling can
+  // start a second time while the old timeout is still pending.
+  private startHorizontalScrollTimeout() {
+    this.horizontalScrollTimeout = window.setTimeout(
+      this.scrollHorizontally.bind(this),
+      40,
+    );
+  }
+
+  private startVerticalScrollTimeout() {
+    this.verticalScrollTimeout = window.setTimeout(
+      this.scrollVertically.bind(this),
+      40,
+    );
   }
 }

@@ -531,6 +531,31 @@ test.describe("autoscroll when the container is scrollable vertically", () => {
     ).toBeGreaterThan(0);
   });
 
+  test("it doesn't scroll inside the container after the container has moved", async ({
+    page,
+  }) => {
+    const container = page.locator("#container");
+
+    // Drag a node a little, and drop it on itself
+    await moveMouseToNode(page, "Saurischia");
+    await page.mouse.down();
+    await sleep(page, 200);
+    await page.mouse.move(60, 55);
+    await page.mouse.up();
+
+    // Move the container down
+    await page.evaluate(`document.body.style.marginTop = "300px";`);
+
+    // Drag again, and stay in the middle of the container
+    await moveMouseToNode(page, "Saurischia");
+    await page.mouse.down();
+    await sleep(page, 200);
+    await page.mouse.move(60, 400);
+    await sleep(page, 200);
+
+    expect(await container.evaluate((element) => element.scrollTop)).toEqual(0);
+  });
+
   test("scrollToNode scrolls to a node", async ({ page }) => {
     const container = page.locator("#container");
 

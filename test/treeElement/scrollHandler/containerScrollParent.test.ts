@@ -158,4 +158,35 @@ describe("checkVerticalScrolling", () => {
 
     expect(scrollBy).toHaveBeenCalledOnce(); // eslint-disable-line vitest/prefer-called-with
   });
+
+  it("uses the current position when the container has moved", () => {
+    vi.useFakeTimers();
+
+    const container = document.createElement("div");
+    const scrollBy = vi.fn();
+    container.scrollBy = scrollBy;
+
+    const rect = { height: 100, width: 100, x: 10, y: 10 };
+    mockElementBoundingClientRect(container, rect);
+
+    const containerScrollParent = new ContainerScrollParent(container, vi.fn());
+    containerScrollParent.checkVerticalScrolling(50);
+
+    // 250 is below the old position, and inside the new one
+    mockElementBoundingClientRect(container, { ...rect, y: 200 });
+    containerScrollParent.checkVerticalScrolling(250);
+    vi.advanceTimersByTime(50);
+
+    expect(scrollBy).not.toHaveBeenCalled();
+
+    // 150 is above the new position
+    containerScrollParent.checkVerticalScrolling(150);
+    vi.advanceTimersByTime(50);
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({
+      behavior: "instant",
+      left: 0,
+      top: -20,
+    });
+  });
 });

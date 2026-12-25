@@ -57,6 +57,9 @@ tree.setState(state);
 `getState` reflects the tree as it is now, whether or not `saveState` is enabled. When `saveState`
 is enabled, `setState` also saves the state it applied to storage.
 
+`setState` closes the folders that are not in `open_nodes`. Leave out `open_nodes` to keep the folders
+as they are.
+
 ## Storing state somewhere else
 
 Override where the state is kept with `onSetStateFromStorage` and `onGetStateFromStorage`. Both work

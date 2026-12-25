@@ -1,7 +1,7 @@
 import type { Node } from "treeElement/node";
 import type { TreeElementOptions } from "treeElement/options";
 
-import { screen } from "@testing-library/dom";
+import { fireEvent, screen } from "@testing-library/dom";
 import { userEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -10,6 +10,7 @@ import __version__ from "treeElement/version";
 
 import exampleData from "../support/exampleData";
 import { getTreeListElement, getTreeTitle } from "../support/queries";
+import { awayFromEdge } from "../support/testUtil";
 
 const server = setupServer();
 
@@ -373,6 +374,40 @@ describe("methods", () => {
 
       expect(htmlElement).toBeEmptyDOMElement();
     });
+
+    it("stops autoscroll when a node is being dragged near the edge", () => {
+      vi.useFakeTimers();
+
+      // Jsdom doesn't implement scrollBy
+      const scrollBy = vi.fn<() => void>();
+      document.documentElement.scrollBy = scrollBy;
+
+      try {
+        const tree = createTreeElement({
+          data: exampleData,
+          dragAndDrop: true,
+          startDndDelay: 0,
+        });
+
+        fireEvent.mouseDown(screen.getByText("node1"), { button: 0 });
+        fireEvent.mouseMove(screen.getByText("node1"), {
+          clientX: 5,
+          clientY: 5,
+        });
+        vi.advanceTimersByTime(50);
+
+        // Vertically and horizontally
+        expect(scrollBy).toHaveBeenCalledTimes(2);
+
+        tree.deinit();
+        vi.advanceTimersByTime(500);
+
+        expect(scrollBy).toHaveBeenCalledTimes(2);
+      } finally {
+        Reflect.deleteProperty(document.documentElement, "scrollBy");
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe("getNode", () => {
@@ -624,7 +659,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeTrue();
@@ -644,7 +679,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
         { keys: "[/MouseLeft]", target: treeItem },
       ]);
 
@@ -663,7 +698,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeFalse();
@@ -776,7 +811,7 @@ describe("methods", () => {
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: treeItem },
-        { coords: { x: 5, y: 5 }, target: treeItem },
+        { coords: awayFromEdge, target: treeItem },
       ]);
 
       expect(tree.isDragging()).toBeTrue();
@@ -1530,6 +1565,36 @@ describe("methods", () => {
     });
   });
 
+  describe("tab stop when closing a folder", () => {
+    it.each([false, true])(
+      "moves the tab stop to the first node and back with multiSelect %s",
+      async (multiSelect) => {
+        const tree = createTreeElement({
+          autoOpen: true,
+          data: [{ id: 1, name: "first" }, ...exampleData],
+          multiSelect,
+          slide: false,
+        });
+        const node1 = tree.getNodeByNameMustExist("node1");
+        const child1 = tree.getNodeByNameMustExist("child1");
+        const first = screen.getByRole("treeitem", { name: "first" });
+
+        tree.selectNode(child1);
+
+        expect(first).toHaveAttribute("tabindex", "-1");
+
+        await tree.closeNode(node1);
+
+        expect(first).toHaveAttribute("tabindex", "0");
+
+        await tree.openNode(node1);
+
+        expect(first).toHaveAttribute("tabindex", "-1");
+        expect(child1.element).toHaveAttribute("tabindex", "0");
+      },
+    );
+  });
+
   describe("setState", () => {
     it("sets the state", () => {
       const tree = createTreeElement({
@@ -1572,6 +1637,49 @@ describe("methods", () => {
 
       expect(localStorage.getItem("tree")).toBe(
         '{"open_nodes":[123],"selected_node":[123]}',
+      );
+    });
+
+    it("closes the open folders that are not in the state", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+
+      tree.setState({ open_nodes: [] });
+
+      expect(tree.getNodeByNameMustExist("node1").is_open).toBeFalse();
+      expect(
+        screen.getByRole("treeitem", { name: "node1" }),
+      ).not.toBeAriaExpanded();
+    });
+
+    it("doesn't close folders when the state has no open_nodes", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+
+      tree.setState({ selected_node: [124] });
+
+      expect(tree.getNodeByNameMustExist("node1").is_open).toBeTrue();
+    });
+
+    it("doesn't close an open folder without an id", () => {
+      const tree = createTreeElement({
+        autoOpen: true,
+        data: [{ children: ["child1"], name: "folder" }],
+      });
+
+      tree.setState({ open_nodes: [] });
+
+      expect(tree.getNodeByNameMustExist("folder").is_open).toBeTrue();
+    });
+
+    it("keeps a tab stop when the selected node is in a folder that is closed", () => {
+      const tree = createTreeElement({ autoOpen: true, data: exampleData });
+      const child1 = tree.getNodeByNameMustExist("child1");
+      tree.selectNode(child1);
+
+      tree.setState({ open_nodes: [], selected_node: [child1.id as number] });
+
+      expect(screen.getByRole("treeitem", { name: "node1" })).toHaveAttribute(
+        "tabindex",
+        "0",
       );
     });
 

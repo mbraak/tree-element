@@ -129,22 +129,25 @@ export const generateHitAreasForGroup = (
   // limit positions in group
   const positionCount = Math.min(positionsInGroup.length, 4);
 
-  const areaHeight = Math.round((bottom - top) / positionCount);
+  // Don't round: then the areas would overlap the next group, or leave a gap
+  const areaHeight = (bottom - top) / positionCount;
   let areaTop = top;
 
   for (let i = 0; i < positionCount; i++) {
     const position = positionsInGroup[i] as HitPosition;
+    const areaBottom =
+      i === positionCount - 1 ? bottom : top + areaHeight * (i + 1);
 
     if (position.position) {
       hitAreas.push({
-        bottom: areaTop + areaHeight,
+        bottom: areaBottom,
         node: position.node,
         position: position.position,
         top: areaTop,
       });
     }
 
-    areaTop += areaHeight;
+    areaTop = areaBottom;
   }
 };
 
