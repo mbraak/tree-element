@@ -4,6 +4,10 @@ name: Release
 # the package to npm and creates the GitHub release with the changelog section
 # as its notes. Publishing uses npm trusted publishing: npmjs.com is configured
 # to trust this workflow, so no token is needed and npm adds provenance.
+#
+# The dependencies only run in the build job, which has read access. The jobs
+# that can publish don't check out the code or install packages: they only use
+# the files that the build job uploaded.
 on:
   push:
     tags: ["v*"]
@@ -18,12 +22,11 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  publish:
+  build:
     needs: ci
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the GitHub release
-      id-token: write # npm trusted publishing and provenance
+      contents: read
 
     steps:
       - name: Check out repository code
@@ -34,46 +37,82 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
-          # No caches in the release job, so a poisoned cache cannot end up in the package
+          # No caches in the release jobs, so a poisoned cache cannot end up in the package
           package-manager-cache: false
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Install packages
-        run: pnpm install
       - name: Check that the tag matches the version in package.json
-        id: version
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
             exit 1
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      - name: Create the release notes
+        run: node config/changelog.mjs notes "${GITHUB_REF_NAME#v}" > release-notes.md
+      - name: Install packages
+        run: pnpm install
       - name: Build
         run: pnpm run production
       - name: Pack
         run: npm pack
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: package
+          path: |
+            tree-element-*.tgz
+            release-notes.md
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing and provenance
+
+    steps:
+      - name: Setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
       - name: Publish to npm
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
           if npm view "tree-element@$VERSION" version > /dev/null 2>&1; then
             echo "tree-element@$VERSION is already on npm, skipping publish"
           else
-            npm publish --access public
+            npm publish "./tree-element-$VERSION.tgz" --access public --ignore-scripts
           fi
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
       - name: Create GitHub release
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             echo "Release $GITHUB_REF_NAME already exists, skipping"
           else
-            node config/changelog.mjs notes "$VERSION" > release-notes.md
             gh release create "$GITHUB_REF_NAME" \
+              --verify-tag \
               --title "$GITHUB_REF_NAME" \
               --notes-file release-notes.md \
-              "tree-element-$VERSION.tgz"
+              "tree-element-${GITHUB_REF_NAME#v}.tgz"
           fi
