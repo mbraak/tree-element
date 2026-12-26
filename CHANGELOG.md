@@ -34,6 +34,9 @@ All notable changes to tree-element are documented here. The format is based on
 - Node data could overwrite the methods and internal properties of `Node`, for
   example with the key `hasChildren` or `__proto__`. This could break the whole
   tree. Now these keys are ignored.
+- The names of private methods of `Node` in `tree_element.js` could be the same as a
+  short key in the node data, for example `ci`. Now these names have an underscore
+  and a digit, like `_1`.
 
 ## 0.4.2 - 2026-12-24
 

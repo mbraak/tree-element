@@ -5,6 +5,7 @@ import serve from "rollup-plugin-serve";
 import tsConfigPaths from "rollup-plugin-tsconfig-paths";
 
 import { getBanner } from "./banner.mjs";
+import { getTerserOptions } from "./terserOptions.mjs";
 
 const debugBuild = Boolean(process.env.DEBUG_BUILD);
 const devServer = Boolean(process.env.SERVE);
@@ -25,23 +26,7 @@ const babelPlugin = babel({
 const plugins = [tsConfigPaths(), resolvePlugin, babelPlugin];
 
 if (!debugBuild) {
-  const terserPlugin = terser({
-    compress: {
-      passes: 3,
-      // The code has no getters, so property reads can be treated as
-      // side-effect free.
-      pure_getters: true,
-    },
-    mangle: {
-      properties: {
-        regex: /^_/,
-      },
-    },
-    output: {
-      comments: /@license/,
-    },
-  });
-  plugins.push(terserPlugin);
+  plugins.push(terser(getTerserOptions()));
 }
 
 if (devServer) {
