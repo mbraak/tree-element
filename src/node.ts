@@ -14,10 +14,28 @@ export type Position = "after" | "before" | "inside";
 
 type IterateCallback = (node: Node, level: number) => boolean;
 
+// Properties that the tree manages itself; node data can't set them
+const internalProperties = new Set([
+  "children",
+  "element",
+  "idMapping",
+  "nodeClass",
+  "parent",
+  "tree",
+]);
+
+// Can this key from node data be copied onto a node? Not if it would replace a
+// method. The `in` check includes `Object.prototype`, so it also rejects
+// `__proto__`, which would replace the prototype of the node.
+const isDataProperty = (key: string): boolean =>
+  // eslint-disable-next-line unicorn/no-computed-property-existence-check -- inherited properties must be found too
+  !internalProperties.has(key) && !(key in Node.prototype);
+
 /**
  * @groupDescription Properties
  * Any other key in the node data is copied onto the node, so
- * `{ name: "node1", color: "green" }` gives you `node.color`.
+ * `{ name: "node1", color: "green" }` gives you `node.color`. Keys that are
+ * the name of a method or an internal property are ignored.
  *
  * @groupDescription Searching
  * These work on any node, and search that node's subtree. Called on the root
@@ -700,9 +718,11 @@ export class Node {
   }
 
   /**
-   * Updates the node's properties from node data. `children` and `parent`
-   * are ignored. A string sets the name. Existing node values are not
-   * removed.
+   * Updates the node's properties from node data. A string sets the name.
+   * Existing node values are not removed.
+   *
+   * Ignored are `children`, `parent`, internal properties like `element` and
+   * `tree`, and keys that are the name of a method, like `iterate`.
    *
    * @group Changing the tree
    */
@@ -725,8 +745,7 @@ export class Node {
           if (typeof value === "string") {
             this.name = value;
           }
-        } else if (key !== "children" && key !== "parent") {
-          // You can't update the children or the parent using this function
+        } else if (isDataProperty(key)) {
           this[key] = value;
         }
       }

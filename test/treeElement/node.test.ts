@@ -1,3 +1,5 @@
+import type { NodeRecord } from "treeElement/node";
+
 import { Node } from "treeElement/node";
 
 import exampleData from "../support/exampleData";
@@ -1244,5 +1246,39 @@ describe("setData", () => {
 
     expect(node.name).toBe("renamed");
     expect(node).not.toHaveProperty("color");
+  });
+
+  it.each(["element", "idMapping", "nodeClass", "tree"])(
+    "ignores the internal property %s",
+    (key) => {
+      const tree = new Node(null, true).loadFromData(exampleData);
+      const node1 = tree.getNodeByNameMustExist("node1");
+      const value = node1[key];
+
+      node1.setData({ [key]: "from data" });
+
+      expect(node1[key]).toBe(value);
+    },
+  );
+
+  it("ignores __proto__", () => {
+    const node = new Node("node");
+    // JSON.parse creates an own property, an object literal sets the prototype
+    const data = JSON.parse('{"__proto__": {"color": "red"}}') as NodeRecord;
+
+    node.setData(data);
+
+    expect(Object.getPrototypeOf(node)).toBe(Node.prototype);
+    expect(node.color).toBeUndefined();
+  });
+
+  it("replaces a function from earlier data", () => {
+    const first = () => 1;
+    const second = () => 2;
+    const node = new Node({ callback: first, name: "node" });
+
+    node.setData({ callback: second });
+
+    expect(node.callback).toBe(second);
   });
 });

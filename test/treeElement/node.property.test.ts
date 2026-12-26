@@ -480,3 +480,32 @@ describe("removeChild", () => {
     );
   });
 });
+
+describe("setData", () => {
+  it("never overwrites a method", async () => {
+    expect.hasAssertions();
+
+    const methodNames = Object.getOwnPropertyNames(Node.prototype);
+
+    await fc.assert(
+      fc.property(
+        fc.dictionary(
+          fc.oneof(
+            fc.constantFrom(...methodNames, "__proto__", "toString"),
+            fc.string(),
+          ),
+          fc.anything(),
+        ),
+        (data) => {
+          const node = new Node(data);
+
+          expect(Object.getPrototypeOf(node)).toBe(Node.prototype);
+
+          for (const name of methodNames) {
+            expect(node[name]).toBe(Node.prototype[name]);
+          }
+        },
+      ),
+    );
+  });
+});
