@@ -31,6 +31,9 @@ All notable changes to tree-element are documented here. The format is based on
 - The tree could not be reached with the tab key when the selected node, or with
   `multiSelect` the last focused node, was in a closed folder. Now the first node
   is the tab stop then.
+- Node data could overwrite the methods and internal properties of `Node`, for
+  example with the key `hasChildren` or `__proto__`. This could break the whole
+  tree. Now these keys are ignored.
 
 ## 0.4.2 - 2026-12-24
 
