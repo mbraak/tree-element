@@ -57,6 +57,9 @@ const data = [{ name: "node1", id: 1, color: "green" }];
 tree.getNodeById(1).color; // "green"
 ```
 
+Keys that would overwrite a part of the `Node` object itself are ignored: the names of its methods,
+like `iterate`, and the internal properties `element`, `idMapping`, `nodeClass`, `parent` and `tree`.
+
 `getNodesByProperty` searches on those properties:
 
 ```js
