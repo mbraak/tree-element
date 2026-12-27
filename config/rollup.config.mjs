@@ -2,7 +2,6 @@ import { babel } from "@rollup/plugin-babel";
 import resolve from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 import serve from "rollup-plugin-serve";
-import tsConfigPaths from "rollup-plugin-tsconfig-paths";
 
 import { getBanner } from "./banner.mjs";
 import { getTerserOptions } from "./terserOptions.mjs";
@@ -37,7 +36,7 @@ const babelPlugin = babel({
   extensions: [".ts"],
 });
 
-const plugins = [tsConfigPaths(), resolvePlugin, babelPlugin];
+const plugins = [resolvePlugin, babelPlugin];
 
 if (!debugBuild) {
   plugins.push(terser(getTerserOptions()));

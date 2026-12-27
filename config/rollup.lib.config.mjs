@@ -1,6 +1,5 @@
 import { babel } from "@rollup/plugin-babel";
 import resolve from "@rollup/plugin-node-resolve";
-import tsConfigPaths from "rollup-plugin-tsconfig-paths";
 
 import { getBanner } from "./banner.mjs";
 
@@ -34,8 +33,6 @@ export default {
   },
   plugins: [
     emitModuleType(),
-    // Rewrites the "treeElement/..." path aliases to relative imports.
-    tsConfigPaths(),
     resolve({ extensions: [".ts"] }),
     babel({
       babelHelpers: "bundled",
