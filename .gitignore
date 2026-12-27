@@ -10,6 +10,7 @@ docs/.vitepress/dist/
 docs/reference/generated/
 
 # Test output
+coverage-build/
 .stryker-tmp/
 reports/
 .nyc_output/
