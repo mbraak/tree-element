@@ -24,6 +24,13 @@ const internalProperties = new Set([
   "tree",
 ]);
 
+// Properties that `getData` leaves out. Node data can set the extra ones.
+const propertiesNotInData = new Set([
+  ...internalProperties,
+  "isEmptyFolder",
+  "load_on_demand",
+]);
+
 // Can this key from node data be copied onto a node? Not if it would replace a
 // method. The `in` check includes `Object.prototype`, so it also rejects
 // `__proto__`, which would replace the prototype of the node.
@@ -281,16 +288,7 @@ export class Node {
 
         for (const k in node) {
           if (
-            [
-              "children",
-              "element",
-              "idMapping",
-              "isEmptyFolder",
-              "load_on_demand",
-              "nodeClass",
-              "parent",
-              "tree",
-            ].includes(k) ||
+            propertiesNotInData.has(k) ||
             !Object.prototype.hasOwnProperty.call(node, k)
           ) {
             continue;
