@@ -8,6 +8,7 @@ import importPlugin from "eslint-plugin-import-x";
 import jestDomPlugin from "eslint-plugin-jest-dom";
 import jestExtendedPlugin from "eslint-plugin-jest-extended";
 import noUnsanitizedPlugin from "eslint-plugin-no-unsanitized";
+import packageJsonPlugin from "eslint-plugin-package-json";
 import perfectionistPlugin from "eslint-plugin-perfectionist";
 import playwrightPlugin from "eslint-plugin-playwright";
 import testingLibraryPlugin from "eslint-plugin-testing-library";
@@ -167,5 +168,18 @@ export default defineConfig([
     language: "css/css",
     plugins: { css },
     extends: ["css/recommended"],
+  },
+  {
+    files: ["package.json"],
+    extends: [packageJsonPlugin.configs.recommended],
+    rules: {
+      // npm pack leaves out tree_element.js when it's only listed as "main"
+      "package-json/no-redundant-files": "off",
+      // Only sort the dependencies; the scripts and exports have their own order
+      "package-json/sort-collections": [
+        "error",
+        ["dependencies", "devDependencies", "peerDependencies"],
+      ],
+    },
   },
 ]);
