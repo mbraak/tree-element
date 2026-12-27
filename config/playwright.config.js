@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import process from "node:process";
 
 export default defineConfig({
+  globalSetup: "../playwright/globalSetup.ts",
   projects: [
     {
       name: "Chromium",
