@@ -1393,6 +1393,9 @@ var TreeElement = (function () {
   // Properties that the tree manages itself; node data can't set them
   let internalProperties = new Set(["children", "element", "idMapping", "nodeClass", "parent", "tree"]);
 
+  // Properties that `getData` leaves out. Node data can set the extra ones.
+  let propertiesNotInData = new Set([...internalProperties, "isEmptyFolder", "load_on_demand"]);
+
   // Can this key from node data be copied onto a node? Not if it would replace a
   // method. The `in` check includes `Object.prototype`, so it also rejects
   // `__proto__`, which would replace the prototype of the node.
@@ -1630,7 +1633,7 @@ var TreeElement = (function () {
         return nodes.map(node => {
           let tmpNode = {};
           for (let k in node) {
-            if (["children", "element", "idMapping", "isEmptyFolder", "load_on_demand", "nodeClass", "parent", "tree"].includes(k) || !Object.prototype.hasOwnProperty.call(node, k)) {
+            if (propertiesNotInData.has(k) || !Object.prototype.hasOwnProperty.call(node, k)) {
               continue;
             }
             let v = node[k];
