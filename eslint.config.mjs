@@ -107,6 +107,23 @@ export default defineConfig([
     ...noUnsanitizedPlugin.configs.recommended,
   },
   {
+    files: ["src/**/*.ts"],
+    rules: {
+      // Rollup doesn't know the "treeElement/..." alias; it's only for the tests
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              message: "Use a relative import in src.",
+              regex: "^treeElement(/|$)",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.ts"],
     plugins: { tsdoc: tsdocPlugin },
     rules: {
