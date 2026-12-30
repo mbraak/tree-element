@@ -3908,14 +3908,15 @@ var TreeElement = (function () {
 
     // Get the maximum level for auto open
     _getAutoOpenMaxLevel() {
-      if (this._options.autoOpen === true) {
+      let autoOpen = this._options.autoOpen;
+      if (autoOpen === true) {
         return -1;
       }
-      if (typeof this._options.autoOpen === "number") {
-        return this._options.autoOpen;
+      if (typeof autoOpen === "number") {
+        return autoOpen;
       }
-      if (typeof this._options.autoOpen === "string") {
-        return parseInt(this._options.autoOpen, 10);
+      if (typeof autoOpen === "string") {
+        return parseInt(autoOpen, 10);
       }
 
       /* istanbul ignore next @preserve */
