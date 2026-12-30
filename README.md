@@ -81,35 +81,35 @@ new TreeElement({
 
 ## Options
 
-| Option            | Default                 | Description                                                                       |
-| ----------------- | ----------------------- | --------------------------------------------------------------------------------- |
-| `animationSpeed`  | `"fast"`                | `"fast"`, `"slow"`, or a number of milliseconds. `0` for reduced motion           |
-| `ariaLabel`       |                         | The accessible name of the tree                                                   |
-| `ariaLabelledBy`  |                         | The id of the element that names the tree                                         |
-| `autoEscape`      | `true`                  | Escape node names. Set to `false` to render HTML in a name                        |
-| `autoOpen`        | `false`                 | `true` opens everything, a number opens that many levels (`0` is the first level) |
-| `buttonLeft`      | `true`                  | Put the open/close button left of the title                                       |
-| `classPrefix`     | `"tree-element"`        | The prefix of all CSS classes                                                     |
-| `closedIcon`      | SVG triangle ▶ (◀ rtl)  | HTML string or element                                                            |
-| `commonClassName` | `"tree-element-common"` | The class that every element gets                                                 |
-| `data`            |                         | The nodes to display                                                              |
-| `dataFilter`      |                         | Transforms the response of `dataUrl` into node data                               |
-| `dataUrl`         | `data-url` attribute    | URL, or a function returning a URL                                                |
-| `dragAndDrop`     | `false`                 | Enable drag and drop                                                              |
-| `keyboardSupport` | `true`                  | Navigate with the keyboard                                                        |
-| `multiSelect`     | `false`                 | A click adds a node to the selection, or removes it                               |
-| `nodeClass`       | `Node`                  | Subclass of `Node` to use for nodes                                               |
-| `openFolderDelay` | `500`                   | Milliseconds before a folder opens while dragging over it. `false` disables it    |
-| `openedIcon`      | SVG triangle ▼          | HTML string or element                                                            |
-| `rtl`             | `data-rtl` attribute    | Right-to-left rendering                                                           |
-| `saveState`       | `false`                 | `true`, or a string to use as the storage key                                     |
-| `selectable`      | `true`                  | Allow selecting nodes                                                             |
-| `showEmptyFolder` | `false`                 | Show the open/close button for nodes without children                             |
-| `slide`           | `true`                  | Animate opening and closing                                                       |
-| `startDndDelay`   | `300`                   | Milliseconds to hold before a drag starts                                         |
-| `tabIndex`        | `0`                     | Tab index of the tree element                                                     |
-| `treeClassName`   | `"tree-element"`        | The class of the root `ul`                                                        |
-| `useContextMenu`  | `true`                  | Fire `tree.contextmenu` on right click                                            |
+| Option            | Default                 | Description                                                                     |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `animationSpeed`  | `"fast"`                | `"fast"`, `"slow"`, or a number of milliseconds. `0` for reduced motion         |
+| `ariaLabel`       |                         | The accessible name of the tree                                                 |
+| `ariaLabelledBy`  |                         | The id of the element that names the tree                                       |
+| `autoEscape`      | `true`                  | Escape node names. Set to `false` to render HTML in a name                      |
+| `autoOpen`        | `false`                 | `true` opens all, a number (or `"1"`) opens that many levels (`0` is the first) |
+| `buttonLeft`      | `true`                  | Put the open/close button left of the title                                     |
+| `classPrefix`     | `"tree-element"`        | The prefix of all CSS classes                                                   |
+| `closedIcon`      | SVG triangle ▶ (◀ rtl)  | HTML string or element                                                          |
+| `commonClassName` | `"tree-element-common"` | The class that every element gets                                               |
+| `data`            |                         | The nodes to display                                                            |
+| `dataFilter`      |                         | Transforms the response of `dataUrl` into node data                             |
+| `dataUrl`         | `data-url` attribute    | URL, or a function returning a URL                                              |
+| `dragAndDrop`     | `false`                 | Enable drag and drop                                                            |
+| `keyboardSupport` | `true`                  | Navigate with the keyboard                                                      |
+| `multiSelect`     | `false`                 | A click adds a node to the selection, or removes it                             |
+| `nodeClass`       | `Node`                  | Subclass of `Node` to use for nodes                                             |
+| `openFolderDelay` | `500`                   | Milliseconds before a folder opens while dragging over it. `false` disables it  |
+| `openedIcon`      | SVG triangle ▼          | HTML string or element                                                          |
+| `rtl`             | `data-rtl` attribute    | Right-to-left rendering                                                         |
+| `saveState`       | `false`                 | `true`, or a string to use as the storage key                                   |
+| `selectable`      | `true`                  | Allow selecting nodes                                                           |
+| `showEmptyFolder` | `false`                 | Show the open/close button for nodes without children                           |
+| `slide`           | `true`                  | Animate opening and closing                                                     |
+| `startDndDelay`   | `300`                   | Milliseconds to hold before a drag starts                                       |
+| `tabIndex`        | `0`                     | Tab index of the tree element                                                   |
+| `treeClassName`   | `"tree-element"`        | The class of the root `ul`                                                      |
+| `useContextMenu`  | `true`                  | Fire `tree.contextmenu` on right click                                          |
 
 ### Callbacks
 

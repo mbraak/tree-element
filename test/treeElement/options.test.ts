@@ -178,9 +178,8 @@ describe("options", () => {
     });
 
     it("opens levels 1 with autoOpen '1'", () => {
-      // A string is accepted for javascript users, but not by the type
       createTreeElement({
-        autoOpen: "1" as unknown as number,
+        autoOpen: "1",
         data: exampleData,
       });
 
