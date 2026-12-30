@@ -1031,7 +1031,7 @@ export default class TreeElement {
     const openNodes = async (): Promise<void> => {
       const loading: Promise<void>[] = [];
 
-      this.tree.iterate((node: Node, level: number) => {
+      this.tree.iterate((node, level) => {
         if (node.load_on_demand) {
           if (!node.is_loading) {
             loading.push(this.openNode(node, false).then(openNodes));
@@ -1122,14 +1122,15 @@ export default class TreeElement {
 
   // Get the maximum level for auto open
   private getAutoOpenMaxLevel(): number {
-    if (this.options.autoOpen === true) {
+    const autoOpen = this.options.autoOpen;
+    if (autoOpen === true) {
       return -1;
     }
-    if (typeof this.options.autoOpen === "number") {
-      return this.options.autoOpen;
+    if (typeof autoOpen === "number") {
+      return autoOpen;
     }
-    if (typeof this.options.autoOpen === "string") {
-      return parseInt(this.options.autoOpen, 10);
+    if (typeof autoOpen === "string") {
+      return parseInt(autoOpen, 10);
     }
 
     /* istanbul ignore next @preserve */
@@ -1297,7 +1298,7 @@ export default class TreeElement {
       const maxLevel = this.getAutoOpenMaxLevel();
       let mustLoadOnDemand = false;
 
-      this.tree.iterate((node: Node, level: number) => {
+      this.tree.iterate((node, level) => {
         if (node.load_on_demand) {
           mustLoadOnDemand = true;
           return false;

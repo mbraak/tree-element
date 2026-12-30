@@ -93,7 +93,7 @@ export interface TreeElementOptions {
    * @defaultValue `false`
    * @group Appearance
    */
-  autoOpen: boolean | number;
+  autoOpen: boolean | number | string;
   /**
    * Put the open/close button before the node title. With `false` it goes
    * after it.
