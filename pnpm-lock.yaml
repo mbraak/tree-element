@@ -257,6 +257,9 @@ importers:
       babel-plugin-prefix-private-members:
         specifier: ^0.4.3
         version: 0.4.3(@babel/core@8.1.9)(typescript@6.0.3)
+      cssnano:
+        specifier: ^10.3.0
+        version: 10.3.0(postcss@8.5.35)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -1106,6 +1109,10 @@ packages:
   '@cacheable/utils@2.5.2':
     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
 
+  '@colordx/core@7.6.1':
+    resolution: {integrity: sha512-sp827Ru6AUeNPUvpdxtjONhD+YZxsM1ilwSP4f5rSt6XHMtfOK9OhavfjHik0iwfJKXNRmveEtcbQujA42y07Q==}
+    engines: {node: '>=18'}
+
   '@cspell/cspell-bundled-dicts@10.7.0':
     resolution: {integrity: sha512-pPFGNo2Ok03ZZcesNU+hC3aoz8h4bYq0gSMpbMRkrhfxsc+bV3fs1ZEferZ0pJyE3xWroSfn1AyUDT6NBpR08g==}
     engines: {node: '>=22.18.0'}
@@ -1333,6 +1340,10 @@ packages:
   '@cspell/url@10.7.0':
     resolution: {integrity: sha512-TkeLcaSUnmphauoeGNi1LfsMq+cq4OEfDWiQ2fRfq7PBMYKLks01qiTsl/cgi9M3nAuGc018Lu8b8OXrOEwsAA==}
     engines: {node: '>=22.18.0'}
+
+  '@csstools/css-tokenizer@4.0.3':
+    resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
+    engines: {node: '>=20.19.0'}
 
   '@docsearch/css@3.8.2':
     resolution: {integrity: sha512-y05ayQFyUmCXze79+56v/4HpycYF3uFqB78pLPrSV5ZKAlDuIAAJNhaRi8tTdRNXh05yxX/TyNnzD6LwSM89vQ==}
@@ -3027,6 +3038,12 @@ packages:
   css.escape@1.5.1:
     resolution: {integrity: sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==}
 
+  cssnano@10.3.0:
+    resolution: {integrity: sha512-6lLyKg6+Vd4+plJqEXzRWbmBcxGBrJa9TvmvZRM7Y/pMOsTRYZYCzmSVM1CpyJhVf7VMHRVTk0E0wDT6VweMTQ==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.35
+
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
@@ -4029,6 +4046,12 @@ packages:
   pluralize@8.0.0:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
+
+  postcss-calc@11.3.4:
+    resolution: {integrity: sha512-CKyFAzOIDIVlj2vO9Kc4XYg8QyTLQ4SWLsCyfMfvaEHmWaW9i68FD3ySlRKwBNPwtGOHdvgjoT42yjXCWkBLxw==}
+    engines: {node: ^22.22.3 || ^24.15 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.35
 
   postcss-cli@12.0.0:
     resolution: {integrity: sha512-57J2u1NuXuqGXftaK9JFEr/J3vtLzWpdN+RHs8GeeKUlvX7PU18VQJA57t0Rzf4CmbSfQApCwJIPrSFanQu5tQ==}
@@ -5810,6 +5833,8 @@ snapshots:
       hashery: 3.0.6
       keyv: 5.6.0
 
+  '@colordx/core@7.6.1': {}
+
   '@cspell/cspell-bundled-dicts@10.7.0':
     dependencies:
       '@cspell/dict-ada': 4.1.2
@@ -6031,6 +6056,8 @@ snapshots:
   '@cspell/rpc@10.7.0': {}
 
   '@cspell/url@10.7.0': {}
+
+  '@csstools/css-tokenizer@4.0.3': {}
 
   '@docsearch/css@3.8.2': {}
 
@@ -7522,6 +7549,15 @@ snapshots:
 
   css.escape@1.5.1: {}
 
+  cssnano@10.3.0(postcss@8.5.35):
+    dependencies:
+      '@colordx/core': 7.6.1
+      '@csstools/css-tokenizer': 4.0.3
+      browserslist: 4.30.0
+      caniuse-lite: 1.0.30001835
+      postcss: 8.5.35
+      postcss-calc: 11.3.4(postcss@8.5.35)
+
   csstype@3.2.4: {}
 
   data-urls@8.0.0:
@@ -8537,6 +8573,11 @@ snapshots:
       playwright-core: 1.66.1
 
   pluralize@8.0.0: {}
+
+  postcss-calc@11.3.4(postcss@8.5.35):
+    dependencies:
+      '@csstools/css-tokenizer': 4.0.3
+      postcss: 8.5.35
 
   postcss-cli@12.0.0(jiti@2.7.0)(postcss@8.5.35)(yaml@2.9.1):
     dependencies:

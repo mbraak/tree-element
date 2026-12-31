@@ -205,7 +205,8 @@ const data: NodeData[] = [{ name: "root", id: 1 }];
 | `require`, script tag           | `tree_element.js`, minified IIFE exposing the global `TreeElement` |
 | `tree-element/tree_element.css` | The style sheet                                                    |
 
-`tree_element.debug.js` is the same bundle without minification.
+`tree_element.debug.js` is the same bundle without minification, and
+`tree_element.debug.css` is the same style sheet without minification.
 
 The es modules in `lib` are minified by your own bundler. Private members are
 prefixed with `_`, so add the same terser setting the bundled build uses to get

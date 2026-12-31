@@ -10,12 +10,13 @@ npm install tree-element
 
 The package contains:
 
-| File                    | What it is                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `lib/`                  | The source compiled to ES modules, with type declarations. This is what `import "tree-element"` resolves to.       |
-| `tree_element.js`       | The bundle: an [IIFE](https://developer.mozilla.org/en-US/docs/Glossary/IIFE) that defines a global `TreeElement`. |
-| `tree_element.debug.js` | The same bundle, unminified.                                                                                       |
-| `tree_element.css`      | The style sheet.                                                                                                   |
+| File                     | What it is                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `lib/`                   | The source compiled to ES modules, with type declarations. This is what `import "tree-element"` resolves to.       |
+| `tree_element.js`        | The bundle: an [IIFE](https://developer.mozilla.org/en-US/docs/Glossary/IIFE) that defines a global `TreeElement`. |
+| `tree_element.debug.js`  | The same bundle, unminified.                                                                                       |
+| `tree_element.css`       | The style sheet, minified.                                                                                         |
+| `tree_element.debug.css` | The same style sheet, unminified.                                                                                  |
 
 If you do not use a bundler, copy `tree_element.js` and `tree_element.css` from
 `node_modules/tree-element` into your project and load them with a `<link>` and a `<script>` tag, as
