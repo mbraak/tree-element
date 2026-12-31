@@ -88,12 +88,12 @@ export interface TreeElementOptions {
   /**
    * Which levels are open initially: `false` none, `true` all, a number that
    * many levels starting at `0` (so `0` opens the top level, `1` the first
-   * two levels).
+   * two levels). A numeric string such as `"1"` works like the number.
    *
    * @defaultValue `false`
    * @group Appearance
    */
-  autoOpen: boolean | number;
+  autoOpen: boolean | number | string;
   /**
    * Put the open/close button before the node title. With `false` it goes
    * after it.

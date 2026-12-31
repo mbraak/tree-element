@@ -63,18 +63,11 @@ const createDragAndDropHandler = ({
   );
 
   const getNodeElement = vi.fn((element: HTMLElement) => {
-    let resultNode: Node | null = null;
+    const resultNode = tree.getNodeByCallback(
+      (node) =>
+        node.element === element || node.element === element.parentElement,
+    );
 
-    tree.iterate((node) => {
-      if (node.element === element || node.element === element.parentElement) {
-        resultNode = node;
-        return false;
-      }
-
-      return true;
-    });
-
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (resultNode) {
       return new NodeElement(
         resultNode,

@@ -96,7 +96,7 @@ export default class SelectNodeHandler {
       this.selectedNodes.delete(node.id);
 
       if (includeChildren) {
-        node.iterate((child: Node) => {
+        node.iterate((child) => {
           if (child.id != null) {
             this.selectedNodes.delete(child.id);
           }

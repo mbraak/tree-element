@@ -246,7 +246,7 @@ export class Node {
   public filter(f: (node: Node) => boolean): Node[] {
     const result: Node[] = [];
 
-    this.iterate((node: Node) => {
+    this.iterate((node) => {
       if (f(node)) {
         result.push(node);
       }
@@ -389,7 +389,7 @@ export class Node {
   public getNodeByCallback(callback: (node: Node) => boolean): Node | null {
     let result: Node | null = null;
 
-    this.iterate((node: Node) => {
+    this.iterate((node) => {
       if (result) {
         return false;
       }
@@ -419,7 +419,7 @@ export class Node {
    * @group Searching
    */
   public getNodeByName(name: string): Node | null {
-    return this.getNodeByCallback((node: Node) => node.name === name);
+    return this.getNodeByCallback((node) => node.name === name);
   }
 
   /**
@@ -443,7 +443,7 @@ export class Node {
    * @group Searching
    */
   public getNodesByProperty(key: string, value: unknown): Node[] {
-    return this.filter((node: Node) => node[key] === value);
+    return this.filter((node) => node[key] === value);
   }
 
   /**
@@ -698,7 +698,7 @@ export class Node {
    * @group Changing the tree
    */
   public removeChildren(): void {
-    this.iterate((child: Node) => {
+    this.iterate((child) => {
       this.tree?.removeNodeFromIndex(child);
       return true;
     });

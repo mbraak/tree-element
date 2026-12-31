@@ -64,7 +64,7 @@ export default class SaveStateHandler {
     const getOpenNodeIds = (): NodeId[] => {
       const openNodes: NodeId[] = [];
 
-      this.tree.getTree()?.iterate((node: Node) => {
+      this.tree.getTree()?.iterate((node) => {
         if (node.is_open && node.id != null && node.hasChildren()) {
           openNodes.push(node.id);
         }
@@ -191,7 +191,7 @@ export default class SaveStateHandler {
   private closeOtherNodes(nodeIds: NodeId[]): void {
     const openNodeIds = new Set(nodeIds);
 
-    this.tree.getTree()?.iterate((node: Node) => {
+    this.tree.getTree()?.iterate((node) => {
       if (node.is_open && node.id != null && !openNodeIds.has(node.id)) {
         node.is_open = false;
       }
