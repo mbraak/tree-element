@@ -253,7 +253,8 @@ You can also set it on the element:
 ```
 
 The mirroring comes from the `tree-element-rtl` class that the option adds to the root `ul`, so it is
-all in `tree_element.css`: if you replace the style sheet, carry those rules over.
+all in `tree_element.css`: if you replace the style sheet, carry those rules over. The readable
+version is `tree_element.debug.css`.
 
 ## Customizing the markup
 

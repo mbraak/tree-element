@@ -6,6 +6,11 @@ All notable changes to tree-element are documented here. The format is based on
 
 ## Unreleased
 
+### Changed
+
+- `tree_element.css` is now minified. The readable version is
+  `tree_element.debug.css`.
+
 ### Fixed
 
 - Moving a node relative to itself with `moveNode` could remove it from the tree

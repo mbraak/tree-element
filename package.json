@@ -20,6 +20,7 @@
       "default": "./tree_element.js"
     },
     "./tree_element.css": "./tree_element.css",
+    "./tree_element.debug.css": "./tree_element.debug.css",
     "./package.json": "./package.json"
   },
   "sideEffects": false,
@@ -29,6 +30,7 @@
   ],
   "files": [
     "tree_element.css",
+    "tree_element.debug.css",
     "tree_element.debug.js",
     "tree_element.debug.js.map",
     "tree_element.js",
@@ -92,6 +94,7 @@
     "axe-core": "^4.14.1",
     "babel-plugin-istanbul": "^8.0.0",
     "babel-plugin-prefix-private-members": "^0.4.3",
+    "cssnano": "^10.3.0",
     "eslint": "^10.17.0",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-compat": "^7.0.2",

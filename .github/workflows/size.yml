@@ -28,5 +28,6 @@ jobs:
           install-script: pnpm install
           pattern: |
             tree_element.js
+            tree_element.css
             lib/**/*.js
           compression: "none"
