@@ -88,7 +88,7 @@
     "@types/debug": "^4.1.13",
     "@types/node": "^26.6.12",
     "@vitest/coverage-istanbul": "^5.1.2",
-    "@vitest/eslint-plugin": "^1.6.29",
+    "@vitest/eslint-plugin": "^1.6.30",
     "axe-core": "^4.14.1",
     "babel-plugin-istanbul": "^8.0.0",
     "babel-plugin-prefix-private-members": "^0.4.3",
